@@ -5,6 +5,54 @@
 Changes in each MD and MD CANopen firmware release listed in [Device Firmware](device_firmware).
 Newest release first.
 
+(changelog_3_0_3)=
+
+## 03.12.2026 - v3.0.3
+
+### MD Firmware 3.0.3
+
+**Added**
+
+- Configurable dual-encoder gear teeth: registers `dualEncoderTeethMain` (`0x028`) and
+  `dualEncoderTeethAux` (`0x029`), uint16, default 36 / 35. Changing them sets the saving-required
+  warning, and the restart-required warning when the auxiliary encoder mode is DUAL. See
+  [Drives with DUAL encoders](dual_encoders).
+
+**Changed**
+
+- Dual-encoder startup: the absolute position now only selects the turn, the angle within the turn
+  comes from the main encoder. Zeroing in DUAL mode also zeroes the main encoder and stores its
+  angle.
+- In DUAL mode the configuration is rejected with `ERROR_MOTOR_PARAMS` unless the aux teeth count
+  is a multiple of the difference between main and aux teeth counts.
+- Motor resistance and inductance are measured per phase. Inductance is measured with a sine wave
+  sweep. Values differ from those measured by older firmware.
+- Calibration test power raised from 20 W to 25 W, resistance test voltage lowered to 1.5 V.
+- Reworked space vector modulation. Maximum phase voltage is now based on vBus / √3. Existing
+  current loop gains stay compatible.
+- DC bus voltage filter responds about 10x faster.
+- Output encoder calibration of center-mounted encoders runs in both directions. Open-loop speed
+  during calibration is limited for high gear ratio motors.
+- Changing the auxiliary encoder mode now also sets the saving-required warning.
+
+**Fixed**
+
+- `ONBOARD` encoder can be used as an auxiliary encoder.
+
+```{important}
+Drives in DUAL encoder mode zeroed on firmware 3.0.2 or older have no stored main encoder angle.
+They start using the old method and report `WARNING_LOW_ACCURACY` on the aux encoder. Zero the
+drive again and save the configuration. Changing the teeth counts also requires zeroing again.
+```
+
+### MD CANopen 3.0.3
+
+**Added**
+
+- New EDS `md_1.4.eds`. 0x1018:03 (Revision Number) is 0x00010004.
+- 0x2002:08 (Dual Encoder Main Teeth) and 0x2002:09 (Dual Encoder Aux Teeth), UINT16, rw, minimum
+  1, not PDO-mappable. 0x2002:00 is now 0x09.
+
 (changelog_3_0_2)=
 
 ## 09.11.2026 - v3.0.2
