@@ -278,11 +278,9 @@ Operating an improperly connected motor can damage the driver and is hazardous.
 **Cause:** magnet too far / off-axis from the encoder IC.
 
 - Present on all MA-p-100-30 units by design - compensated in calibration, safe to operate.
-- Custom builds - magnet spec:
-  - 6 mm Ø × 2.5 mm, diametrically magnetized
-  - air gap **1 mm ± 0.25 mm** (1 mm optimal), magnet on the same axis as the encoder IC
-  - loose fit + glue (magnet tolerance up to ±0.1 mm)
-  - calibration compensates off-axis error up to ~1 mm
+- Custom builds - check magnet placement against
+  [Magnet positioning for MD and ME-am encoders](encoder_positioning): magnet 6 mm Ø × 2.5 mm, diametrically
+  magnetized, **1.2 ± 0.2 mm** from the encoder IC, max 0.5 mm axis offset, max 0.2° tilt.
 - Check with `candletool md test encoder main --id <id>`.
 
 (faq-dual-low-accuracy)=
