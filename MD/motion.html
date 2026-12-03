@@ -59,6 +59,8 @@
     <script async="async" src="../_static/sphinx-thebe.js?v=c100c467"></script>
     <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'MD/motion';</script>
     <script src="../_static/md200/thermal_map.js?v=20d3742b"></script>
     <link rel="icon" href="../_static/logo32x32.png"/>
@@ -518,7 +520,7 @@ document.write(`
 <td><p>Legged robots, cobots, compliant mechanisms, force-feedback</p></td>
 </tr>
 <tr class="row-odd"><td><p>Position PID (Cascade)</p></td>
-<td><p>position, velocity</p></td>
+<td><p>position</p></td>
 <td><p>8</p></td>
 <td><p>Robot arms, precision mechanisms</p></td>
 </tr>
@@ -528,26 +530,61 @@ document.write(`
 <td><p>Wheels, rovers, rotors, gyroscopes</p></td>
 </tr>
 <tr class="row-odd"><td><p>Profile Position</p></td>
-<td><p>position, velocity</p></td>
-<td><p>8</p></td>
+<td><p>position, velocity (cruise speed)</p></td>
+<td><p>4 + acceleration, deceleration</p></td>
 <td><p>Robot arms, offline optimization, safety mechanisms</p></td>
 </tr>
 <tr class="row-even"><td><p>Profile Velocity</p></td>
 <td><p>velocity</p></td>
-<td><p>4</p></td>
+<td><p>4 + acceleration, deceleration</p></td>
 <td><p>Offline optimization, precise velocity control, safety mechanisms</p></td>
+</tr>
+<tr class="row-odd"><td><p>Raw Torque</p></td>
+<td><p>torque</p></td>
+<td><p>0</p></td>
+<td><p>Custom controllers running on the host</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>To control the motor shaft with the user’s command MD is equipped with multiple control loops. Most
-controllers are based on a regular PID controller design with an anti-windup block. The saturator
-(anti-windup) is an additional module that acts as a limiter to the ‘I’ part of the controller, as
-in many systems, the error integration may grow to very large numbers, completely overwhelming ‘P’
-and ‘D’ parts of the controller.</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/limiters.png" />
+<p>Targets that a mode does not use are ignored. For example, <code class="docutils literal notranslate"><span class="pre">targetVelocity</span></code> and <code class="docutils literal notranslate"><span class="pre">targetTorque</span></code> have no
+effect in Position PID mode.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Controller</p></th>
+<th class="head"><p>Loop rate</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Impedance PD, Raw Torque</p></td>
+<td><p>40 kHz</p></td>
+</tr>
+<tr class="row-odd"><td><p>Velocity PID, profile generators</p></td>
+<td><p>5 kHz</p></td>
+</tr>
+<tr class="row-even"><td><p>Position PID</p></td>
+<td><p>1 kHz</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To control the motor shaft with the user’s command MD is equipped with multiple control loops. The
+position and velocity controllers are PID controllers with an anti-windup limit. The integrated error
+(Σ error · dt) is clamped to ±<code class="docutils literal notranslate"><span class="pre">windup</span></code> before it is multiplied by kI, so the integral part of the
+output is at most kI × <code class="docutils literal notranslate"><span class="pre">windup</span></code>. Without this limit the integrated error could grow to very large
+values and overwhelm the P and D parts. The derivative is computed from the error.</p>
+<figure class="align-center" id="id6">
+<img alt="PID controller structure with the anti-windup limit on the integrated error" class="no-scaled-link" src="../_images/motion_pid_structure.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 28 </span><span class="caption-text">PID controller structure</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
+<p>The controllers do not limit their own output. The torque command of every mode is clamped to
+<code class="docutils literal notranslate"><span class="pre">maxTorque</span></code>, converted to current and clamped to <code class="docutils literal notranslate"><span class="pre">maxCurrent</span></code> before it reaches the current
+controller. Velocity commands of the velocity and position modes are clamped to <code class="docutils literal notranslate"><span class="pre">maxVelocity</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">targetPosition</span></code> is clamped to the position limits when it is written. Clipped targets are reported
+with the <code class="docutils literal notranslate"><span class="pre">WARNING_POSITION_CLIPPED</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING_VELOCITY_CLIPPED</span></code> and <code class="docutils literal notranslate"><span class="pre">WARNING_TORQUE_CLIPPED</span></code>
+<a class="reference internal" href="status_utility.html#status"><span class="std std-ref">motion warnings</span></a>.</p>
 <div class="admonition hint">
 <p class="admonition-title">Hint</p>
 <p><b>Selecting Controller &amp; tuning advise</b>
@@ -568,11 +605,16 @@ stiffness and damping. The parameters of the controller are:</p>
 <li><p>Torque Feed Forward (Torque FF)</p></li>
 </ul>
 <p>The torque output is proportional to the position error and velocity error and additionally
-supplemented with a torque command from the user. Here are some of the most common applications for
+supplemented with a torque command from the user (<code class="docutils literal notranslate"><span class="pre">targetTorque</span></code>, torque feedforward):</p>
+<div class="math notranslate nohighlight">
+\[
+\tau = \tau_{ff} + k_P \, (x_{target} - x) + k_D \, (v_{target} - v)
+\]</div>
+<p>The controller runs at 40 kHz. Its output is limited only by <code class="docutils literal notranslate"><span class="pre">maxTorque</span></code> (and <code class="docutils literal notranslate"><span class="pre">maxCurrent</span></code>). Here are some of the most common applications for
 this control mode:</p>
 <ul class="simple">
 <li><p><b>Raw torque controller</b> - when kP and kD are set to zero, the torque_ff command is equal to
-the output controller torque.</p></li>
+the output controller torque. The Raw Torque mode gives the same result without the gains.</p></li>
 <li><p><b>Spring-damper mechanism</b> - when velocity target is set to 0, impedance controllers kP gain
 acts as the virtual spring stiffness and kD as its damping coefficient. Example use case: a
 variable suspension for a wheeled robot, where suspension stiffness can be regulated by kP,
@@ -597,24 +639,31 @@ rotational energy should not be too high as the voltages induced in the motor wi
 the driver.</p></li>
 </ul>
 <p>The impedance controller is relatively simple and works according to the schematic below:</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/impedance.png" />
+<figure class="align-center" id="id7">
+<img alt="Impedance controller structure" class="no-scaled-link" src="../_images/motion_impedance.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 29 </span><span class="caption-text">Impedance controller structure</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
 </section>
 <section id="velocity-pid">
 <span id="id3"></span><h2>Velocity PID<a class="headerlink" href="#velocity-pid" title="Link to this heading">#</a></h2>
 <p>Velocity PID controller calculates velocity error based on target velocity (set by user) and
 estimated velocity read from the encoder. Its output is a torque command for the internal
-current/torque controller. The parameters of the controller are:</p>
+current/torque controller. The controller runs at 5 kHz. The target velocity is clamped to
+<code class="docutils literal notranslate"><span class="pre">maxVelocity</span></code>. There is no torque feedforward in this mode. The parameters of the controller are:</p>
 <ul class="simple">
 <li><p>Velocity Target (in [rad/s])</p></li>
 <li><p>kP (proportional gain)</p></li>
 <li><p>kI (integral gain)</p></li>
 <li><p>kD (derivative gain)</p></li>
-<li><p>I windup (maximal output of an integral part)</p></li>
+<li><p>I windup (limit of the integrated error, see above)</p></li>
 </ul>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/velocity_pid.png" />
+<figure class="align-center" id="id8">
+<img alt="Velocity PID controller structure" class="no-scaled-link" src="../_images/motion_velocity_pid.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 30 </span><span class="caption-text">Velocity PID controller structure</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
 </section>
 <section id="position-pid-cascade">
@@ -622,72 +671,101 @@ current/torque controller. The parameters of the controller are:</p>
 <p>Position PID mode is the most common controller mode used in industrial servo applications. In MD,
 it is implemented as a cascaded PID controller. This means that the controller is working in two
 stages, firstly the position error is calculated, and it is then passed to the Position PID, which
-outputs the target velocity. This value is then passed as an input to the Velocity PID controller,
-which outputs commanded torque. This mode uses both Position PID and Velocity PID and thus needs the
-following parameters:</p>
+outputs the velocity command. The velocity command is clamped to <code class="docutils literal notranslate"><span class="pre">maxVelocity</span></code> and passed as an input
+to the Velocity PID controller, which outputs commanded torque. The Position PID runs at 1 kHz and the
+Velocity PID at 5 kHz. <code class="docutils literal notranslate"><span class="pre">targetVelocity</span></code> and <code class="docutils literal notranslate"><span class="pre">targetTorque</span></code> are not used in this mode. This mode uses
+both Position PID and Velocity PID and thus needs the following parameters:</p>
 <p>For Position PID:</p>
 <ul class="simple">
 <li><p>Position Target (in [rad])</p></li>
 <li><p>kP (proportional gain)</p></li>
 <li><p>kI (integral gain)</p></li>
 <li><p>kD (derivative gain)</p></li>
-<li><p>I windup (maximal output of an integral part)</p></li>
+<li><p>I windup (limit of the integrated error)</p></li>
 </ul>
 <p>For Velocity PID:</p>
 <ul class="simple">
-<li><p>Velocity Target (in [rad/s])</p></li>
 <li><p>kP (proportional gain)</p></li>
 <li><p>kI (integral gain)</p></li>
 <li><p>kD (derivative gain)</p></li>
-<li><p>I windup (maximal output of an integral part)</p></li>
+<li><p>I windup (limit of the integrated error)</p></li>
 </ul>
 <p>To properly tune the controller, it is recommended to first tune the velocity controller (in
 velocity PID mode), and then the position PID. The controller can be described with a diagram:</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/position_pid.png" />
+<figure class="align-center" id="id9">
+<img alt="Position PID cascade controller structure" class="no-scaled-link" src="../_images/motion_position_pid.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 31 </span><span class="caption-text">Position PID (cascade) controller structure</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
 </section>
 <section id="velocity-profile">
 <h2>Velocity Profile<a class="headerlink" href="#velocity-profile" title="Link to this heading">#</a></h2>
-<p>The velocity profile motion mode uses trapezoidal velocity profiles to achieve smooth velocity
-changes with predefined acceleration and deceleration. The trajectory generator module interpolates
-between two velocity setpoints to achieve constant acceleration.</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/velocity_profile_generator_CANdle.png" />
+<p>The velocity profile motion mode changes the velocity setpoint with constant acceleration and
+deceleration. Every 5 kHz cycle the profile generator moves its velocity setpoint towards
+<code class="docutils literal notranslate"><span class="pre">targetVelocity</span></code> (clamped to <code class="docutils literal notranslate"><span class="pre">maxVelocity</span></code>): by <code class="docutils literal notranslate"><span class="pre">profileAcceleration</span></code> when the speed increases, by
+<code class="docutils literal notranslate"><span class="pre">profileDeceleration</span></code> when it decreases. The setpoint is the input of the Velocity PID.</p>
+<figure class="align-center" id="id10">
+<img alt="Velocity profile generator structure" class="no-scaled-link" src="../_images/motion_velocity_profile.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 32 </span><span class="caption-text">Velocity profile structure</span><a class="headerlink" href="#id10" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
 </section>
 <section id="position-profile">
 <h2>Position Profile<a class="headerlink" href="#position-profile" title="Link to this heading">#</a></h2>
-<p>The position profile motion mode uses trapezoidal velocity profiles to achieve smooth position
-changes with predefined acceleration, deceleration, and velocity. The trajectory generator module
-interpolates between two position setpoints to achieve constant acceleration, and linearly changing
-velocity.</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/position_profile_generator_CANdle.png" />
+<p>The position profile motion mode moves to <code class="docutils literal notranslate"><span class="pre">targetPosition</span></code> with a trapezoidal velocity profile. It
+does not use the Position PID. Every 5 kHz cycle the profile generator computes the velocity towards
+the target, limited by:</p>
+<ul class="simple">
+<li><p>the cruise speed - <code class="docutils literal notranslate"><span class="pre">targetVelocity</span></code> (clamped to <code class="docutils literal notranslate"><span class="pre">maxVelocity</span></code>),</p></li>
+<li><p>the speed from which the drive can still stop at the target -
+<span class="math notranslate nohighlight">\(\sqrt{2 \cdot profileDeceleration \cdot |distance|}\)</span>.</p></li>
+</ul>
+<p>This velocity is ramped with <code class="docutils literal notranslate"><span class="pre">profileAcceleration</span></code> / <code class="docutils literal notranslate"><span class="pre">profileDeceleration</span></code>, and passed to the
+Velocity PID. <code class="docutils literal notranslate"><span class="pre">profileVelocity</span></code> (<code class="docutils literal notranslate"><span class="pre">0x120</span></code>) is an alias of <code class="docutils literal notranslate"><span class="pre">targetVelocity</span></code>.</p>
+<figure class="align-center" id="id11">
+<img alt="Position profile generator structure" class="no-scaled-link" src="../_images/motion_position_profile.drawio.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 33 </span><span class="caption-text">Position profile structure</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
+</figcaption>
 </figure>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Position Profile has no position integrator. Under a static load (for example gravity) the drive
+can stop slightly short of the target. Use Position PID when the static position error matters.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">maxAcceleration</span></code> (<code class="docutils literal notranslate"><span class="pre">0x114</span></code>) and <code class="docutils literal notranslate"><span class="pre">maxDeceleration</span></code> (<code class="docutils literal notranslate"><span class="pre">0x115</span></code>) are not applied by the profile modes. Set
+the profile acceleration and deceleration directly.</p>
+</div>
 </section>
 <section id="controller-implementation">
 <h2>Controller implementation<a class="headerlink" href="#controller-implementation" title="Link to this heading">#</a></h2>
 <p>Controller implementation can be useful for simulating the actuators in virtual environments. Please
-find the PID and impedance C/C++ language implementations below:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">float</span> <span class="n">mab_controller_performPid</span><span class="p">(</span><span class="n">PID_controller</span> <span class="o">*</span><span class="n">c</span><span class="p">,</span> <span class="nb">float</span> <span class="n">act_value</span><span class="p">)</span>
+find the PID and impedance C/C++ language implementations below. <code class="docutils literal notranslate"><span class="pre">dt</span></code> is 1/1000 s for the Position
+PID and 1/5000 s for the Velocity PID. The feedforward argument is always 0 in the PID-based modes.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">float</span> <span class="n">PID_perform</span><span class="p">(</span><span class="n">PID</span> <span class="o">*</span><span class="n">c</span><span class="p">,</span> <span class="nb">float</span> <span class="n">target</span><span class="p">,</span> <span class="nb">float</span> <span class="n">actValue</span><span class="p">,</span> <span class="nb">float</span> <span class="n">feedForward</span><span class="p">)</span>
 <span class="p">{</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">error_last</span> <span class="o">=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span><span class="p">;</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">target</span> <span class="o">-</span> <span class="n">act_value</span><span class="p">;</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">+=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span><span class="o">*</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">dt</span><span class="p">;</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">=</span> <span class="n">mab_commons_range</span><span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span><span class="p">,</span> <span class="o">-</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator_windup</span><span class="p">,</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator_windup</span><span class="p">);</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">de</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">-</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error_last</span><span class="p">)</span><span class="o">/</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">dt</span><span class="p">;</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span> <span class="o">=</span> <span class="n">mab_commons_range</span><span class="p">(</span> <span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">kp</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">ki</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kd</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">de</span><span class="p">)</span> <span class="p">,</span> <span class="o">-</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">output_max</span><span class="p">,</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">output_max</span><span class="p">);</span>
-	<span class="k">return</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span><span class="p">;</span>
+	<span class="n">c</span><span class="o">-&gt;</span><span class="n">errorLast</span> <span class="o">=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span><span class="p">;</span>
+	<span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">actValue</span><span class="p">;</span>
+	<span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">+=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">dt</span><span class="p">;</span>
+	<span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span><span class="p">,</span> <span class="o">-</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">windup</span><span class="p">,</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">windup</span><span class="p">);</span>
+	<span class="n">c</span><span class="o">-&gt;</span><span class="n">de</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">-</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">errorLast</span><span class="p">)</span> <span class="o">/</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">dt</span><span class="p">;</span>
+	<span class="k">return</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kp</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">error</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">ki</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">integrator</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kd</span> <span class="o">*</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">de</span> <span class="o">+</span> <span class="n">feedForward</span><span class="p">;</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">float</span> <span class="n">mab_controller_performImpedanceController</span><span class="p">(</span><span class="n">Impedance_controller</span> <span class="o">*</span><span class="n">c</span><span class="p">,</span> <span class="nb">float</span> <span class="n">position</span><span class="p">,</span> <span class="nb">float</span> <span class="n">velocity</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">float</span> <span class="n">ImpedancePD_perform</span><span class="p">(</span><span class="n">ImpedancePD</span> <span class="o">*</span><span class="n">c</span><span class="p">,</span> <span class="nb">float</span> <span class="n">targetPosition</span><span class="p">,</span> <span class="nb">float</span> <span class="n">targetVelocity</span><span class="p">,</span>
+                          <span class="nb">float</span> <span class="n">position</span><span class="p">,</span> <span class="nb">float</span> <span class="n">velocity</span><span class="p">,</span> <span class="nb">float</span> <span class="n">feedForward</span><span class="p">)</span>
 <span class="p">{</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span> <span class="o">=</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">setTorque</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kp</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">positionTarget</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kd</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">velocityTarget</span> <span class="o">-</span> <span class="n">velocity</span><span class="p">);</span>
-	<span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span> <span class="o">=</span> <span class="n">mab_commons_range</span><span class="p">(</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span><span class="p">,</span> <span class="o">-</span><span class="n">c</span><span class="o">-&gt;</span><span class="n">outputMax</span><span class="p">,</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">outputMax</span><span class="p">);</span>
-	<span class="k">return</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">output</span><span class="p">;</span>
+	<span class="k">return</span> <span class="n">feedForward</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kp</span> <span class="o">*</span> <span class="p">(</span><span class="n">targetPosition</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">+</span> <span class="n">c</span><span class="o">-&gt;</span><span class="n">kd</span> <span class="o">*</span> <span class="p">(</span><span class="n">targetVelocity</span> <span class="o">-</span> <span class="n">velocity</span><span class="p">);</span>
 <span class="p">}</span>
+</pre></div>
+</div>
+<p>The output of every controller is then clamped to <code class="docutils literal notranslate"><span class="pre">maxTorque</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">torque</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">torque</span><span class="p">,</span> <span class="o">-</span><span class="n">maxTorque</span><span class="p">,</span> <span class="n">maxTorque</span><span class="p">);</span>
 </pre></div>
 </div>
 </section>
@@ -726,6 +804,8 @@ velocity</p></li>
 </section>
 <section id="position-pid-position-profile">
 <h3>Position PID / Position Profile<a class="headerlink" href="#position-pid-position-profile" title="Link to this heading">#</a></h3>
+<p>Position Profile uses only the Velocity PID - tune it as described above and set the profile
+acceleration and deceleration. For Position PID:</p>
 <ol class="arabic simple">
 <li><p>Tune the Velocity PID first - make sure in Velocity PID mode the actuator is able to follow the
 setpoints</p></li>

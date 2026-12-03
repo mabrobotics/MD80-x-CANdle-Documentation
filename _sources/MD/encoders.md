@@ -36,6 +36,7 @@ it to MD Ecosystem. Please contact us at: `contact@mabrobotics.pl`.
 Each MD unit, features a 14-bit absolute encoder on the PCB. The Encoder is mounted on the bottom layer 
 in the middle of the driver - in the center point of all mounting holes. This allows for mounting the 
 driver right behind the motor, creating a compact and power-dense actuator with minimal moving parts.
+See [Magnet positioning for MD and ME-am encoders](encoder_positioning) for the magnet placement.
 
 # Auxiliary (Aux) Encoders
 
@@ -74,6 +75,9 @@ MD based actuators. ME-am can work in one of two placement configurations:
 :align: center
 :class: no-scaled-link
 ```
+
+See [Magnet positioning for MD and ME-am encoders](encoder_positioning) for the distances and tolerances of both
+configurations.
 
 ```{note}
 **ME-am** encoder can be connected to MD20 and MD80 using AUX1 (6-pin) connector. 
@@ -116,6 +120,138 @@ RS-422 device can be connected at a time.
 For mechanical assembly instructions, please refer to the [RLS documentation](https://cdn.rls.si/documents/datasheets/MBD01.pdf).
 For connecting RLS RS422 based encoders to MD in custom application, please [refer this instruction](https://drive.google.com/file/d/1VzK5lzn6CW-XmETgS23GLpEEGT939AvC/view?usp=drive_link).
 
+(encoder_positioning)=
+# Magnet positioning for MD and ME-am encoders
+
+The requirements in this section apply to every MD variant (MD20, MD80, MD80 60V, MD200). They are
+the same for the onboard encoder and for the ME-am encoder.
+
+```{figure} ./images/encoder/output_encoder_cross.png
+:alt: Axial and non-axial encoder configurations in a cross section
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Axial (center) and non-axial (off-axis) encoder configurations
+```
+
+## Axial configuration
+
+Used by the onboard encoder of every MD and by ME-am in `ME_AM_CENTER` configuration. A
+[diametrically magnetized magnet](https://www.mabrobotics.pl/product-page/encoder-on-axis-magnet)
+is mounted on the shaft, directly under the encoder IC. The MAB magnet is 6 mm Ø × 2.5 mm; mount it
+with a loose fit and glue.
+
+```{figure} ./images/encoder/encoder_axial_section.png
+:alt: Cross section of an MD mounted above a motor with the magnet on the rotor
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Axial configuration - magnet on the rotor under the encoder IC
+```
+
+```{figure} ./images/encoder/encoder_axial_detail.png
+:alt: Detail B of the axial configuration with magnet distances
+:width: 500px
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Detail B - distance from the magnet to the encoder IC and to the PCB
+```
+
+| Parameter | Value |
+| --------- | ----- |
+| Distance from the magnet to the encoder IC | 1.2 ± 0.2 mm |
+| Distance from the magnet to the PCB surface | 2.4 mm (follows from the line above) |
+| Offset between magnet axis and encoder IC axis | max 0.5 mm |
+| Tilt between the PCB and the magnet | max 0.2° |
+
+```{figure} ./images/encoder/encoder_axial_tolerances.png
+:alt: Axial configuration distance and offset tolerances
+:width: 600px
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Axial configuration - distance and axis offset tolerances
+```
+
+```{figure} ./images/encoder/encoder_tilt.png
+:alt: Maximum tilt between the PCB and the magnet
+:width: 500px
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Maximum tilt between the PCB (or ME-am) and the magnet
+```
+
+## Non-axial configuration
+
+Used by ME-am in `ME_AM_OFFAXIS` configuration, for example when the output shaft is hollow or
+occupied. A **diametrically magnetized ring magnet** is mounted on the shaft and the encoder IC is
+placed next to the ring, outside its outer diameter. The drawing shows an example ring magnet
+(Ø37 / Ø31 mm, 3 mm high).
+
+```{figure} ./images/encoder/encoder_offaxis_section.png
+:alt: Cross section of the non-axial configuration with a ring magnet
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Non-axial configuration - ring magnet and ME-am
+```
+
+```{figure} ./images/encoder/encoder_offaxis_detail.png
+:alt: Detail C of the non-axial configuration with the radial distance
+:width: 400px
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Detail C - radial distance between the magnet and the encoder IC
+```
+
+| Parameter | Value |
+| --------- | ----- |
+| Vertical distance from the ring magnet to the encoder IC | 2.0 +1.0 / -0.0 mm |
+| Radial distance from the ring magnet outer edge to the encoder IC | max 0.5 mm |
+
+```{figure} ./images/encoder/encoder_offaxis_tolerances.png
+:alt: Non-axial configuration distance tolerances
+:width: 500px
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link
+
+Non-axial configuration - vertical and radial tolerances
+```
+
+```{note}
+The non-axial configuration outputs nonlinear position values and always needs the
+[full output encoder calibration](aux_encoder_calibration). See [Aux Encoder Modes](aux_encoders)
+for the recommended modes.
+```
+
+## Mounting checklist
+
+1. Mount the magnet and the encoder according to the tables above.
+2. Connect an external encoder to the MD with a PicoBlade cable assembly and connect power to the MD.
+3. Set the encoder in the motor config file, or directly in the registers, and save it to the MD.
+4. Calibrate the MD using the `candletool md calibration` command.
+5. If an output encoder is used, calibrate it using the `candletool md calibration -e aux` command.
+6. Test the encoders using `candletool md test encoder main` (and `candletool md test encoder aux`).
+7. Run `candletool md info` and check that there are no errors and that the test results (min, max
+   and stddev errors) are within your expectations.
+
+```{warning}
+The tolerances above are sub-millimeter. Use CNC-machined brackets for mounting the encoder and the
+MD. 3D printed parts often do not provide enough precision and stiffness (especially after heating
+up), which leads to noisy and unreliable readings.
+```
+
 # Aux Encoder Modes
 
 With Aux encoder connected, MD can use its data in a few different ways. For most applications,
@@ -149,62 +285,69 @@ the table below:
 | `RLS_ORBIS_RS422` | ALL | ALL |
 | `CE300` | `STARTUP` | `STARTUP` |
 
-# ME-am - Mechanical mounting
+(dual_encoders)=
+# Drives with DUAL encoders
+Some actuators, like the MA-P-110, use two encoders coupled by gears with slightly different teeth
+counts (36 and 35 teeth in the MA-P-110). Because the two gears turn at slightly different speeds,
+the phase difference between their readings changes as the output rotates. The drive uses this
+difference (the Vernier principle) to compute the absolute output shaft position, without an
+encoder mounted directly on the output.
 
-How to add an encoder to the driver setup:
-
-- make sure the encoder sensor is placed correctly:
-
-```{figure} ./images/encoder/output_encoder_cross.png
-:alt: candle
+```{figure} ./images/encoder/encoder_dual_motor.jpg
+:alt: Motor with a central gear driving two encoder gears, each carrying a magnet
+:width: 600px
 :class: bg-primary mb-1
 :align: center
 :class: no-scaled-link
+
+Example DUAL encoder hardware - a gear on the motor drives two gears with different teeth counts,
+each with a magnet read by one encoder
 ```
-
-- - in case of axially placed sensors make sure they are placed in center at correct height above
-    the magnet (1 mm is usually optimal),
-  - in case of non-axial configuration make sure the magnet is close to the ring magnet (\<0.5mm)
-    and the sensor IC is at least 2mm above or below the ring magnet horizontal plane.
-
-- Connect the MD with the encoder using a picoblade series cable assembly and connect power to the
-  MD,
-
-- Modify the motor config file, or directly access registers, according to your setup and save it to
-  the MD,
-
-- Calibrate the MD using `candletool md calibration` command,
-
-- (if applicable) Calibrate the output encoder using `candletool md calibration -e aux` command
-
-- Test the encoders using `candletool md test encoder main` (and `candletool md test encoder aux`) command.
-
-- Use the `candletool md info` command to make sure there are no errors and the test results (min,
-  max and stddev errors) are within your expectations.
-
-- The external encoder is ready to use!
-
-```{warning}
-Most of the auxialary encoder require sum-millimeter mounting for conitnous and reliable operation.
-It is recommended to use CNC-machined mounting brackets for attaching the encoder. 3D printed enclosures
-often do not provide sufficient precision and stiffnes (especially after heating up), and can lead to 
-more noisy and reliable readings.
-```
-(dual_encoders)=
-# Drives with DUAL encoders
-Some actuators, like the MA-P-110, use two encoders coupled by gears with a 35:36 ratio. Because
-the two gears turn at slightly different speeds, the phase difference between their readings
-changes as the output rotates. The drive uses this difference (the Vernier principle) to compute
-the absolute output shaft position, without an encoder mounted directly on the output.
 
 Compared to a ring encoder, this gives high precision with a simpler mechanical design. The
-trade-off is a limited absolute measurement range of **0 - 35 rad**. Outside this range the
-absolute position wraps around.
+trade-off is a limited absolute measurement range, which depends on the teeth combination:
+
+- motor absolute position: `2π × main teeth` rad,
+- output shaft absolute position: `2π × main teeth × gear ratio` rad (`gear ratio` as set in the
+  motor config, < 1 for a reducer).
+
+Outside this range the absolute position wraps around. For the MA-P-110 the output shaft range is
+**0 - 35 rad**.
+
+## Gear teeth configuration
+From firmware v3.0.3 the teeth counts are configurable. The defaults (main 36, aux 35) match the
+MA-P-110.
+
+| Register | Addr | CANopen | Default | Description |
+| -------- | ---- | ------- | ------- | ----------- |
+| `dualEncoderTeethMain` | `0x028` | 0x2002:08 | 36 | Teeth on the main encoder gear |
+| `dualEncoderTeethAux`  | `0x029` | 0x2002:09 | 35 | Teeth on the aux encoder gear  |
+
+```
+candletool md --id 100 register write dualEncoderTeethMain 36
+candletool md --id 100 register write dualEncoderTeethAux 35
+```
+
+The aux teeth count must be a multiple of the difference between the two counts (for example
+36 / 35 or 40 / 36). Otherwise the drive reports `ERROR_MOTOR_PARAMS` in DUAL mode. Changing a teeth
+count clears the stored zero, so save the configuration, reboot and zero the drive again.
+`candletool md --id 100 info` shows the configured teeth counts in the aux encoder section.
 
 ## Actuator setup
 Keep the measurement range in mind when setting up the actuator. If your application depends on
-absolute position, set the zero position near the middle of the range (17.5 rad), so the joint can
-move the same distance in both directions without leaving it.
+absolute position, set the zero position near the middle of the range, so the joint can move the
+same distance in both directions without leaving it.
+
+At startup the absolute position only selects the main encoder turn; the angle within the turn comes
+from the main encoder. For this the drive stores the main encoder angle when it is zeroed. After
+zeroing, always save the configuration.
+
+```{important}
+Drives zeroed on firmware v3.0.2 or older have no stored main encoder angle. After updating to
+v3.0.3 they start using the old method and report `WARNING_LOW_ACCURACY` on the aux encoder.
+Zero the drive and save the configuration to clear it. The same warning appears if the startup
+absolute position does not match the stored zero (for example a gear slipped).
+```
 
 The absolute position is available in the `dualEncoderAbsPosition` register (`0x027`). It is not
 affected by offsets or zeroing, so you can always use it to check where the joint is within the

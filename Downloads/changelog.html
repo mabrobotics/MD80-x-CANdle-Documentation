@@ -471,6 +471,11 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v3-0-3">03.12.2026 - v3.0.3</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-firmware-3-0-3">MD Firmware 3.0.3</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-canopen-3-0-3">MD CANopen 3.0.3</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v3-0-2">09.11.2026 - v3.0.2</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-firmware-3-0-2">MD Firmware 3.0.2</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-canopen-3-0-2">MD CANopen 3.0.2</a></li>
@@ -500,6 +505,55 @@ document.write(`
 <span id="id1"></span><h1>Firmware Changelog<a class="headerlink" href="#firmware-changelog" title="Link to this heading">#</a></h1>
 <p>Changes in each MD and MD CANopen firmware release listed in <a class="reference internal" href="intro.html#device-firmware"><span class="std std-ref">Device Firmware</span></a>.
 Newest release first.</p>
+<section id="v3-0-3">
+<span id="changelog-3-0-3"></span><h2>03.12.2026 - v3.0.3<a class="headerlink" href="#v3-0-3" title="Link to this heading">#</a></h2>
+<section id="md-firmware-3-0-3">
+<h3>MD Firmware 3.0.3<a class="headerlink" href="#md-firmware-3-0-3" title="Link to this heading">#</a></h3>
+<p><strong>Added</strong></p>
+<ul class="simple">
+<li><p>Configurable dual-encoder gear teeth: registers <code class="docutils literal notranslate"><span class="pre">dualEncoderTeethMain</span></code> (<code class="docutils literal notranslate"><span class="pre">0x028</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">dualEncoderTeethAux</span></code> (<code class="docutils literal notranslate"><span class="pre">0x029</span></code>), uint16, default 36 / 35. Changing them sets the saving-required
+warning, and the restart-required warning when the auxiliary encoder mode is DUAL. See
+<a class="reference internal" href="../MD/encoders.html#dual-encoders"><span class="std std-ref">Drives with DUAL encoders</span></a>.</p></li>
+</ul>
+<p><strong>Changed</strong></p>
+<ul class="simple">
+<li><p>Dual-encoder startup: the absolute position now only selects the turn, the angle within the turn
+comes from the main encoder. Zeroing in DUAL mode also zeroes the main encoder and stores its
+angle.</p></li>
+<li><p>In DUAL mode the configuration is rejected with <code class="docutils literal notranslate"><span class="pre">ERROR_MOTOR_PARAMS</span></code> unless the aux teeth count
+is a multiple of the difference between main and aux teeth counts.</p></li>
+<li><p>Motor resistance and inductance are measured per phase. Inductance is measured with a sine wave
+sweep. Values differ from those measured by older firmware.</p></li>
+<li><p>Calibration test power raised from 20 W to 25 W, resistance test voltage lowered to 1.5 V.</p></li>
+<li><p>Reworked space vector modulation. Maximum phase voltage is now based on vBus / √3. Existing
+current loop gains stay compatible.</p></li>
+<li><p>DC bus voltage filter responds about 10x faster.</p></li>
+<li><p>Output encoder calibration of center-mounted encoders runs in both directions. Open-loop speed
+during calibration is limited for high gear ratio motors.</p></li>
+<li><p>Changing the auxiliary encoder mode now also sets the saving-required warning.</p></li>
+</ul>
+<p><strong>Fixed</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ONBOARD</span></code> encoder can be used as an auxiliary encoder.</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Drives in DUAL encoder mode zeroed on firmware 3.0.2 or older have no stored main encoder angle.
+They start using the old method and report <code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on the aux encoder. Zero the
+drive again and save the configuration. Changing the teeth counts also requires zeroing again.</p>
+</div>
+</section>
+<section id="md-canopen-3-0-3">
+<h3>MD CANopen 3.0.3<a class="headerlink" href="#md-canopen-3-0-3" title="Link to this heading">#</a></h3>
+<p><strong>Added</strong></p>
+<ul class="simple">
+<li><p>New EDS <code class="docutils literal notranslate"><span class="pre">md_1.4.eds</span></code>. 0x1018:03 (Revision Number) is 0x00010004.</p></li>
+<li><p>0x2002:08 (Dual Encoder Main Teeth) and 0x2002:09 (Dual Encoder Aux Teeth), UINT16, rw, minimum
+1, not PDO-mappable. 0x2002:00 is now 0x09.</p></li>
+</ul>
+</section>
+</section>
 <section id="v3-0-2">
 <span id="changelog-3-0-2"></span><h2>09.11.2026 - v3.0.2<a class="headerlink" href="#v3-0-2" title="Link to this heading">#</a></h2>
 <section id="md-firmware-3-0-2">
@@ -667,6 +721,11 @@ sensor, temperature, controller, status and command settings.</p></li>
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v3-0-3">03.12.2026 - v3.0.3</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-firmware-3-0-3">MD Firmware 3.0.3</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-canopen-3-0-3">MD CANopen 3.0.3</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#v3-0-2">09.11.2026 - v3.0.2</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-firmware-3-0-2">MD Firmware 3.0.2</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#md-canopen-3-0-2">MD CANopen 3.0.2</a></li>

@@ -472,6 +472,17 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">Calibration</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pole-pairs-detection">Pole pairs detection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#encoder-eccentricity">Encoder eccentricity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-resistance-and-inductance">Motor resistance and inductance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torque-bandwidth">Torque bandwidth</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-the-torque-bandwidth-without-full-calibration">Changing the torque bandwidth without full calibration</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-calibration">Output Encoder Calibration</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#config">Config</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-section">[motor] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-section">[output encoder] section</a></li>
@@ -482,14 +493,6 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profile-section">[profile] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gpio-section">[gpio] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-section">[hardware] section</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">Calibration</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pole-pairs-detection">Pole pairs detection</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#encoder-eccentricity">Encoder eccentricity</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-resistance-and-inductance">Motor resistance and inductance</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torque-bandwidth">Torque bandwidth</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-calibration">Output Encoder Calibration</a></li>
 </ul>
 </li>
 </ul>
@@ -505,8 +508,147 @@ document.write(`
                   
   <section class="tex2jax_ignore mathjax_ignore" id="configuration-and-calibration">
 <h1>Configuration and Calibration<a class="headerlink" href="#configuration-and-calibration" title="Link to this heading">#</a></h1>
+<section id="calibration">
+<span id="id1"></span><h2>Calibration<a class="headerlink" href="#calibration" title="Link to this heading">#</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Danger</p>
+<p><strong>Calibration under wrong conditions can permanently damage the driver.</strong> Run it only when setting up
+a custom actuator for the first time.</p>
+<p><strong>All MAB actuators come factory-calibrated.</strong> Do not recalibrate them unless MAB Robotics technical
+support advises you to.</p>
+</div>
+<p>Calibration should be performed when the MD controller is first mounted to the motor or when
+anything changes in the motor-controller assembly. It has three main stages during which specific
+parameters of the setup are measured and saved.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The calibration has to be performed on a motor that is free to rotate with no load attached to its output shaft. If the calibration fails, you will see errors when executing the <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code></span></a> command. If the failure is critical the MD will remain disabled until the next calibration attempt.</p>
+</div>
+<section id="pole-pairs-detection">
+<h3>Pole pairs detection<a class="headerlink" href="#pole-pairs-detection" title="Link to this heading">#</a></h3>
+<p>In the first stage the motor will execute one full rotor revolution in order to check if the pole
+pair count is correctly configured. If the detected number of pole pairs is not consistent with the
+number that was typed in the *.cfg file during motor setup the calibration will fail and an error
+ERROR_POLE_PAIR_DET will be shown until the next calibration attempt. If you are unsure about the
+number of pole pairs (you can check it by counting magnets and dividing it by 2) just place zero in
+the *.cfg file. Then the pole pairs will be automatically detected.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In some rare cases, when pole pairs are correctly specified in the config, MD may not be able to verify
+that correctly. In this case, refer to <a class="reference internal" href="../FAQ/intro.html#faq-calibration-failed"><span class="std std-ref">FAQ</span></a>, for a quick workaround.</p>
+</div>
+</section>
+<section id="encoder-eccentricity">
+<h3>Encoder eccentricity<a class="headerlink" href="#encoder-eccentricity" title="Link to this heading">#</a></h3>
+<p>Encoder eccentricity is the second measurement that takes place. During this part, the motor
+performs a slow single rotation in both directions to assess the amount of error due to non-axial
+encoder placement and external magnetic disturbances.</p>
+</section>
+<section id="motor-resistance-and-inductance">
+<h3>Motor resistance and inductance<a class="headerlink" href="#motor-resistance-and-inductance" title="Link to this heading">#</a></h3>
+<p>Motor parameters - resistance and inductance are measured in order to calculate the correct current
+PI controller gains to achieve a certain torque bandwidth (please see the section below). Both are
+per-phase values. Resistance is measured from the current change between two DC voltage levels.
+Inductance is measured by applying sine waves at two frequencies and comparing the motor impedance.</p>
+<p>If you set resistance or inductance by hand, use per-phase values. A value of 0 means it is measured
+during calibration.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>From firmware v3.0.3 resistance and inductance are measured per phase. Values measured by older
+firmware are not directly comparable. Recalibrate the motor after updating to get consistent values.</p>
+</div>
+</section>
+<section id="torque-bandwidth">
+<h3>Torque bandwidth<a class="headerlink" href="#torque-bandwidth" title="Link to this heading">#</a></h3>
+<p>Even though the torque command on MD controllers seems to be applied instantaneously, in reality,
+it’s not the case. As in every system, there’s a response to the command which depends on the system
+itself and the controller gains. A parameter called bandwidth was introduced to describe how fast
+the output of a system reacts to the changing input. Calibrating the motor for a certain torque
+bandwidth requires measuring motor parameters. This happens in the last calibration stage and
+manifests as an audible sound (beep). The torque bandwidth default setting is set using the motor
+config file. It can be set to anywhere from 50 Hz to 2.5 kHz, however it is important to note that
+higher torque bandwidth causes a higher audible noise level. Please see the
+<a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span></code></span></a> command for more details on calibrating the
+actuators. When the system that you’re designing is a highly dynamic one, you want the torque
+bandwidth to be higher than the default setting of 50 Hz. Start by calibrating the drives for 1 kHz
+torque bandwidth, and if you see this is still not enough you can increase it further.</p>
+<section id="changing-the-torque-bandwidth-without-full-calibration">
+<span id="torque-bandwidth-change"></span><h4>Changing the torque bandwidth without full calibration<a class="headerlink" href="#changing-the-torque-bandwidth-without-full-calibration" title="Link to this heading">#</a></h4>
+<p>The current controller gains cannot be set directly. They are always computed from the motor
+resistance, inductance and torque bandwidth. To change them without running the full calibration:</p>
+<ol class="arabic simple">
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">motorResistance</span></code> (<code class="docutils literal notranslate"><span class="pre">0x01B</span></code>), <code class="docutils literal notranslate"><span class="pre">motorInductance</span></code> (<code class="docutils literal notranslate"><span class="pre">0x01C</span></code>) and/or <code class="docutils literal notranslate"><span class="pre">motorTorqueBandwidth</span></code>
+(<code class="docutils literal notranslate"><span class="pre">0x018</span></code>). This only changes the values in memory - the current controller gains stay the same.</p></li>
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">runCalibratePiGains</span></code> (<code class="docutils literal notranslate"><span class="pre">0x085</span></code>). The drive computes new current controller gains from
+the values in memory and applies them. The next time the motor is enabled it uses the new gains.
+They are <strong>not saved</strong> - after a power cycle the drive returns to the saved gains, which is useful
+for testing.</p></li>
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">runSaveCmd</span></code> (<code class="docutils literal notranslate"><span class="pre">0x080</span></code>) to save the new values and gains to non-volatile memory, so they
+are used after a power cycle.</p></li>
+</ol>
+<p>On the CANopen firmware, step 2 is <a class="reference internal" href="Communication/canopen/setting_up_new_motor.html#canopen-setup"><span class="std std-ref">0x2023:6 Calibrate Current PI Gains</span></a>.</p>
+</section>
+</section>
+<section id="output-encoder-calibration">
+<span id="aux-encoder-calibration"></span><h3>Output Encoder Calibration<a class="headerlink" href="#output-encoder-calibration" title="Link to this heading">#</a></h3>
+<p>The output encoder calibration routine is used to recognize the correct direction of rotation, and
+record the correction lookup-table to account for non-axial placement of the encoder in respect to
+the magnet.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The full calibration routine rotates the actuators output shaft by more than one single rotation in the FULL calibration mode. Please make sure the shaft is free to rotate during the test.</p>
+</div>
+<p>In case your setup is not able to complete a full rotation due to mechanical constraints you can set
+the <code class="docutils literal notranslate"><span class="pre">output</span> <span class="pre">encoder</span> <span class="pre">calibration</span> <span class="pre">mode</span></code> to <code class="docutils literal notranslate"><span class="pre">DIRONLY</span></code> in your *.cfg file in the [output encoder]
+section. This way the calibration will end on the first stage - checking the correct direction of
+rotation, so only 1/4 of a full rotation is needed. Please note that this is not possible using
+off-axis encoder - it requires a full calibration routine.</p>
+<p>In FULL mode center-mounted output encoders are measured while rotating in both directions (from
+firmware v3.0.3), off-axis encoders in one direction only.</p>
+<figure class="align-center">
+<img alt="../_images/output_calibration_requirements.png" class="no-scaled-link" src="../_images/output_calibration_requirements.png" />
+</figure>
+<p>To run the routine, use the <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span> <span class="pre">-e</span> <span class="pre">aux</span></code></span></a> command. after
+completing the routine the MD will reboot and after that it is recommended to run the <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code>
+command in order to make sure the setup reports no errors:</p>
+<figure class="align-default" id="id3">
+<img alt="../_images/mdtool_setup_info_allok.png" src="../_images/mdtool_setup_info_allok.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 34 </span><span class="caption-text">:alt: candle
+:class: bg-primary mb-1
+:align: center
+:class: no-scaled-link</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<p>The output encoder parameters are rather straightforward, except the “output encoder last check”
+errors. These values are filled during the output encoder check routine, which can be run using
+<a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code></span></a>. These params represent the output
+encoder errors (max, min and standard deviation) with respect to the main encoder mounted on the
+PCB. This means that if there are large inaccuracies during the calibration, or the output encoder
+moves in your setup, you can always check how accurate it is by running the check_aux routine.</p>
+<p>Example errors for ME_AS_CENTER:</p>
+<figure class="align-center">
+<img alt="candle" class="no-scaled-link" src="../_images/errors_encoder_center.png" />
+</figure>
+<p>Example errors for ME_AS_OFFAXIS:</p>
+<figure class="align-center">
+<img alt="candle" class="no-scaled-link" src="../_images/errors_encoder_offaxis.png" />
+</figure>
+<p>As can be seen, the non-axial encoder features larger errors, and thus can be utilized only for
+initial position determination rather than output shaft control. In case the errors get too large
+they will turn yellow after running <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code></span></a>
+command indicating there might be a problem with your setup:</p>
+<figure class="align-center">
+<img alt="candle" class="no-scaled-link" src="../_images/errors_yellow.png" />
+</figure>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>These errors will limit the maximum gear ratio that can be used to unambiguously determine the startup output shaft position. Be sure to keep them as low as possible in your setup.</p>
+</div>
+</section>
+</section>
 <section id="config">
-<span id="id1"></span><h2>Config<a class="headerlink" href="#config" title="Link to this heading">#</a></h2>
+<span id="id2"></span><h2>Config<a class="headerlink" href="#config" title="Link to this heading">#</a></h2>
 <p>MD’s config allows for configuring the controller for a specific motor and the application it is
 used in. This section will cover the parameters that are used in config files.</p>
 <section id="motor-section">
@@ -638,7 +780,7 @@ used in. This section will cover the parameters that are used in config files.</
 <tbody>
 <tr class="row-even"><td><p>output encoder</p></td>
 <td><p>enum</p></td>
-<td><p>ME_AS_CENTER, ME_AS_OFFAXIS, MB053SFA17BENT00, CM_OFFAXIS</p></td>
+<td><p>NONE, ME_AS_CENTER, ME_AS_OFFAXIS, RLS_17B_RS422, CM_OFFAXIS, M24B_CENTER, M24B_OFFAXIS, ONBOARD, RLS_17B_SPI, RLS_ORBIS_RS422, CE300</p></td>
 <td><p>no</p></td>
 </tr>
 <tr class="row-odd"><td><p>output encoder default baud</p></td>
@@ -648,7 +790,7 @@ used in. This section will cover the parameters that are used in config files.</
 </tr>
 <tr class="row-even"><td><p>output encoder mode</p></td>
 <td><p>enum</p></td>
-<td><p>STARTUP, MOTION, REPORT, CALIBRATED_REPORT</p></td>
+<td><p>NONE, STARTUP, MOTION, REPORT, CALIBRATED_REPORT, DUAL</p></td>
 <td><p>no</p></td>
 </tr>
 <tr class="row-odd"><td><p>output encoder calibration mode</p></td>
@@ -656,9 +798,21 @@ used in. This section will cover the parameters that are used in config files.</
 <td><p>FULL, DIRONLY</p></td>
 <td><p>no</p></td>
 </tr>
+<tr class="row-even"><td><p>dual encoder main teeth</p></td>
+<td><p>unsigned</p></td>
+<td><p>teeth on the main encoder gear, DUAL mode only (firmware v3.0.3+). 0 or missing keeps the drive value</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p>dual encoder aux teeth</p></td>
+<td><p>unsigned</p></td>
+<td><p>teeth on the aux encoder gear, DUAL mode only (firmware v3.0.3+). 0 or missing keeps the drive value</p></td>
+<td><p>no</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">MB053SFA17BENT00</span></code> is a deprecated name of <code class="docutils literal notranslate"><span class="pre">RLS_17B_RS422</span></code> and is still accepted. See
+<a class="reference internal" href="encoders.html#dual-encoders"><span class="std std-ref">Drives with DUAL encoders</span></a> for the teeth count rules.</p>
 </section>
 <section id="position-pid-section">
 <h3>[position PID] section<a class="headerlink" href="#position-pid-section" title="Link to this heading">#</a></h3>
@@ -940,113 +1094,6 @@ script, or register access)</p>
 </div>
 </section>
 </section>
-<section id="calibration">
-<span id="id2"></span><h2>Calibration<a class="headerlink" href="#calibration" title="Link to this heading">#</a></h2>
-<p>Calibration should be performed when the MD controller is first mounted to the motor or when
-anything changes in the motor-controller assembly. It has three main stages during which specific
-parameters of the setup are measured and saved.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The calibration has to be performed on a motor that is free to rotate with no load attached to its output shaft. If the calibration fails, you will see errors when executing the <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code></span></a> command. If the failure is critical the MD will remain disabled until the next calibration attempt.</p>
-</div>
-<section id="pole-pairs-detection">
-<h3>Pole pairs detection<a class="headerlink" href="#pole-pairs-detection" title="Link to this heading">#</a></h3>
-<p>In the first stage the motor will execute one full rotor revolution in order to check if the pole
-pair count is correctly configured. If the detected number of pole pairs is not consistent with the
-number that was typed in the *.cfg file during motor setup the calibration will fail and an error
-ERROR_POLE_PAIR_DET will be shown until the next calibration attempt. If you are unsure about the
-number of pole pairs (you can check it by counting magnets and dividing it by 2) just place zero in
-the *.cfg file. Then the pole pairs will be automatically detected.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>In some rare cases, when pole pairs are correctly specified in the config, MD may not be able to verify
-that correctly. In this case, refer to <a class="reference internal" href="../FAQ/intro.html#faq-calibration-failed"><span class="std std-ref">FAQ</span></a>, for a quick workaround.</p>
-</div>
-</section>
-<section id="encoder-eccentricity">
-<h3>Encoder eccentricity<a class="headerlink" href="#encoder-eccentricity" title="Link to this heading">#</a></h3>
-<p>Encoder eccentricity is the second measurement that takes place. During this part, the motor
-performs a slow single rotation in both directions to assess the amount of error due to non-axial
-encoder placement and external magnetic disturbances.</p>
-</section>
-<section id="motor-resistance-and-inductance">
-<h3>Motor resistance and inductance<a class="headerlink" href="#motor-resistance-and-inductance" title="Link to this heading">#</a></h3>
-<p>Motor parameters - resistance and inductance are measured in order to calculate the correct current
-PI controller gains to achieve a certain torque bandwidth (please see the section below). The
-parameters are measured in the DQ reference frame meaning the resultant resistance and inductance
-values have to be transformed from either line-to-line quantities or phase quantities.</p>
-</section>
-<section id="torque-bandwidth">
-<h3>Torque bandwidth<a class="headerlink" href="#torque-bandwidth" title="Link to this heading">#</a></h3>
-<p>Even though the torque command on MD controllers seems to be applied instantaneously, in reality,
-it’s not the case. As in every system, there’s a response to the command which depends on the system
-itself and the controller gains. A parameter called bandwidth was introduced to describe how fast
-the output of a system reacts to the changing input. Calibrating the motor for a certain torque
-bandwidth requires measuring motor parameters. This happens in the last calibration stage and
-manifests as an audible sound (beep). The torque bandwidth default setting is set using the motor
-config file. It can be set to anywhere from 50 Hz to 2.5 kHz, however it is important to note that
-higher torque bandwidth causes a higher audible noise level. Please see the
-<a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span></code></span></a> command for more details on calibrating the
-actuators. When the system that you’re designing is a highly dynamic one, you want the torque
-bandwidth to be higher than the default setting of 50 Hz. Start by calibrating the drives for 1 kHz
-torque bandwidth, and if you see this is still not enough you can increase it further.</p>
-</section>
-<section id="output-encoder-calibration">
-<span id="aux-encoder-calibration"></span><h3>Output Encoder Calibration<a class="headerlink" href="#output-encoder-calibration" title="Link to this heading">#</a></h3>
-<p>The output encoder calibration routine is used to recognize the correct direction of rotation, and
-record the correction lookup-table to account for non-axial placement of the encoder in respect to
-the magnet.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The full calibration routine rotates the actuators output shaft by more than one single rotation in the FULL calibration mode. Please make sure the shaft is free to rotate during the test.</p>
-</div>
-<p>In case your setup is not able to complete a full rotation due to mechanical constraints you can set
-the <code class="docutils literal notranslate"><span class="pre">output</span> <span class="pre">encoder</span> <span class="pre">calibration</span> <span class="pre">mode</span></code> to <code class="docutils literal notranslate"><span class="pre">DIRONLY</span></code> in your *.cfg file in the [output encoder]
-section. This way the calibration will end on the first stage - checking the correct direction of
-rotation, so only 1/4 of a full rotation is needed. Please note that this is not possible using
-off-axis encoder - it requires a full calibration routine.</p>
-<figure class="align-center">
-<img alt="../_images/output_calibration_requirements.png" class="no-scaled-link" src="../_images/output_calibration_requirements.png" />
-</figure>
-<p>To run the routine, use the <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span> <span class="pre">-e</span> <span class="pre">aux</span></code></span></a> command. after
-completing the routine the MD will reboot and after that it is recommended to run the <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code>
-command in order to make sure the setup reports no errors:</p>
-<figure class="align-default" id="id3">
-<img alt="../_images/mdtool_setup_info_allok.png" src="../_images/mdtool_setup_info_allok.png" />
-<figcaption>
-<p><span class="caption-number">Fig. 21 </span><span class="caption-text">:alt: candle
-:class: bg-primary mb-1
-:align: center
-:class: no-scaled-link</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
-</figcaption>
-</figure>
-<p>The output encoder parameters are rather straightforward, except the “output encoder last check”
-errors. These values are filled during the output encoder check routine, which can be run using
-<a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code></span></a>. These params represent the output
-encoder errors (max, min and standard deviation) with respect to the main encoder mounted on the
-PCB. This means that if there are large inaccuracies during the calibration, or the output encoder
-moves in your setup, you can always check how accurate it is by running the check_aux routine.</p>
-<p>Example errors for ME_AS_CENTER:</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/errors_encoder_center.png" />
-</figure>
-<p>Example errors for ME_AS_OFFAXIS:</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/errors_encoder_offaxis.png" />
-</figure>
-<p>As can be seen, the non-axial encoder features larger errors, and thus can be utilized only for
-initial position determination rather than output shaft control. In case the errors get too large
-they will turn yellow after running <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#candletool-commands"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code></span></a>
-command indicating there might be a problem with your setup:</p>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/errors_yellow.png" />
-</figure>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>These errors will limit the maximum gear ratio that can be used to unambiguously determine the startup output shaft position. Be sure to keep them as low as possible in your setup.</p>
-</div>
-</section>
-</section>
 </section>
 
     <script type="text/x-thebe-config">
@@ -1113,6 +1160,17 @@ command indicating there might be a problem with your setup:</p>
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">Calibration</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pole-pairs-detection">Pole pairs detection</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#encoder-eccentricity">Encoder eccentricity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-resistance-and-inductance">Motor resistance and inductance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torque-bandwidth">Torque bandwidth</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-the-torque-bandwidth-without-full-calibration">Changing the torque bandwidth without full calibration</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-calibration">Output Encoder Calibration</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#config">Config</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-section">[motor] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-section">[output encoder] section</a></li>
@@ -1123,14 +1181,6 @@ command indicating there might be a problem with your setup:</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#profile-section">[profile] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gpio-section">[gpio] section</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-section">[hardware] section</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration">Calibration</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pole-pairs-detection">Pole pairs detection</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#encoder-eccentricity">Encoder eccentricity</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-resistance-and-inductance">Motor resistance and inductance</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torque-bandwidth">Torque bandwidth</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-encoder-calibration">Output Encoder Calibration</a></li>
 </ul>
 </li>
 </ul>

@@ -485,9 +485,15 @@ document.write(`
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rls-precision-encoders">RLS Precision Encoders</a></li>
 </ul>
 </li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#magnet-positioning-for-md-and-me-am-encoders">Magnet positioning for MD and ME-am encoders</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#axial-configuration">Axial configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-axial-configuration">Non-axial configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mounting-checklist">Mounting checklist</a></li>
+</ul>
+</li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#aux-encoder-modes">Aux Encoder Modes</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#me-am-mechanical-mounting">ME-am - Mechanical mounting</a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#drives-with-dual-encoders">Drives with DUAL encoders</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gear-teeth-configuration">Gear teeth configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#actuator-setup">Actuator setup</a></li>
 </ul>
 </li>
@@ -570,7 +576,8 @@ it to MD Ecosystem. Please contact us at: <code class="docutils literal notransl
 <h2>Onboard Encoder<a class="headerlink" href="#onboard-encoder" title="Link to this heading">#</a></h2>
 <p>Each MD unit, features a 14-bit absolute encoder on the PCB. The Encoder is mounted on the bottom layer
 in the middle of the driver - in the center point of all mounting holes. This allows for mounting the
-driver right behind the motor, creating a compact and power-dense actuator with minimal moving parts.</p>
+driver right behind the motor, creating a compact and power-dense actuator with minimal moving parts.
+See <a class="reference internal" href="#encoder-positioning"><span class="std std-ref">Magnet positioning for MD and ME-am encoders</span></a> for the magnet placement.</p>
 </section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="auxiliary-aux-encoders">
@@ -599,6 +606,8 @@ MD based actuators. ME-am can work in one of two placement configurations:</p>
 <figure class="align-center">
 <img alt="../_images/output_encoder_offaxis.jpg" class="no-scaled-link" src="../_images/output_encoder_offaxis.jpg" style="width: 300px;" />
 </figure>
+<p>See <a class="reference internal" href="#encoder-positioning"><span class="std std-ref">Magnet positioning for MD and ME-am encoders</span></a> for the distances and tolerances of both
+configurations.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><strong>ME-am</strong> encoder can be connected to MD20 and MD80 using AUX1 (6-pin) connector.</p>
@@ -636,6 +645,136 @@ RS-422 device can be connected at a time.</p>
 </div>
 <p>For mechanical assembly instructions, please refer to the <a class="reference external" href="https://cdn.rls.si/documents/datasheets/MBD01.pdf">RLS documentation</a>.
 For connecting RLS RS422 based encoders to MD in custom application, please <a class="reference external" href="https://drive.google.com/file/d/1VzK5lzn6CW-XmETgS23GLpEEGT939AvC/view?usp=drive_link">refer this instruction</a>.</p>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="magnet-positioning-for-md-and-me-am-encoders">
+<span id="encoder-positioning"></span><h1>Magnet positioning for MD and ME-am encoders<a class="headerlink" href="#magnet-positioning-for-md-and-me-am-encoders" title="Link to this heading">#</a></h1>
+<p>The requirements in this section apply to every MD variant (MD20, MD80, MD80 60V, MD200). They are
+the same for the onboard encoder and for the ME-am encoder.</p>
+<figure class="align-center" id="id1">
+<img alt="Axial and non-axial encoder configurations in a cross section" class="no-scaled-link" src="../_images/output_encoder_cross.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 19 </span><span class="caption-text">Axial (center) and non-axial (off-axis) encoder configurations</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<section id="axial-configuration">
+<h2>Axial configuration<a class="headerlink" href="#axial-configuration" title="Link to this heading">#</a></h2>
+<p>Used by the onboard encoder of every MD and by ME-am in <code class="docutils literal notranslate"><span class="pre">ME_AM_CENTER</span></code> configuration. A
+<a class="reference external" href="https://www.mabrobotics.pl/product-page/encoder-on-axis-magnet">diametrically magnetized magnet</a>
+is mounted on the shaft, directly under the encoder IC. The MAB magnet is 6 mm Ø × 2.5 mm; mount it
+with a loose fit and glue.</p>
+<figure class="align-center" id="id2">
+<img alt="Cross section of an MD mounted above a motor with the magnet on the rotor" class="no-scaled-link" src="../_images/encoder_axial_section.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 20 </span><span class="caption-text">Axial configuration - magnet on the rotor under the encoder IC</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<img alt="Detail B of the axial configuration with magnet distances" class="no-scaled-link" src="../_images/encoder_axial_detail.png" style="width: 500px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 21 </span><span class="caption-text">Detail B - distance from the magnet to the encoder IC and to the PCB</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Distance from the magnet to the encoder IC</p></td>
+<td><p>1.2 ± 0.2 mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Distance from the magnet to the PCB surface</p></td>
+<td><p>2.4 mm (follows from the line above)</p></td>
+</tr>
+<tr class="row-even"><td><p>Offset between magnet axis and encoder IC axis</p></td>
+<td><p>max 0.5 mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tilt between the PCB and the magnet</p></td>
+<td><p>max 0.2°</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id4">
+<img alt="Axial configuration distance and offset tolerances" class="no-scaled-link" src="../_images/encoder_axial_tolerances.png" style="width: 600px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 22 </span><span class="caption-text">Axial configuration - distance and axis offset tolerances</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id5">
+<img alt="Maximum tilt between the PCB and the magnet" class="no-scaled-link" src="../_images/encoder_tilt.png" style="width: 500px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 23 </span><span class="caption-text">Maximum tilt between the PCB (or ME-am) and the magnet</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="non-axial-configuration">
+<h2>Non-axial configuration<a class="headerlink" href="#non-axial-configuration" title="Link to this heading">#</a></h2>
+<p>Used by ME-am in <code class="docutils literal notranslate"><span class="pre">ME_AM_OFFAXIS</span></code> configuration, for example when the output shaft is hollow or
+occupied. A <strong>diametrically magnetized ring magnet</strong> is mounted on the shaft and the encoder IC is
+placed next to the ring, outside its outer diameter. The drawing shows an example ring magnet
+(Ø37 / Ø31 mm, 3 mm high).</p>
+<figure class="align-center" id="id6">
+<img alt="Cross section of the non-axial configuration with a ring magnet" class="no-scaled-link" src="../_images/encoder_offaxis_section.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 24 </span><span class="caption-text">Non-axial configuration - ring magnet and ME-am</span><a class="headerlink" href="#id6" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id7">
+<img alt="Detail C of the non-axial configuration with the radial distance" class="no-scaled-link" src="../_images/encoder_offaxis_detail.png" style="width: 400px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 25 </span><span class="caption-text">Detail C - radial distance between the magnet and the encoder IC</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Vertical distance from the ring magnet to the encoder IC</p></td>
+<td><p>2.0 +1.0 / -0.0 mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Radial distance from the ring magnet outer edge to the encoder IC</p></td>
+<td><p>max 0.5 mm</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="align-center" id="id8">
+<img alt="Non-axial configuration distance tolerances" class="no-scaled-link" src="../_images/encoder_offaxis_tolerances.png" style="width: 500px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 26 </span><span class="caption-text">Non-axial configuration - vertical and radial tolerances</span><a class="headerlink" href="#id8" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The non-axial configuration outputs nonlinear position values and always needs the
+<a class="reference internal" href="config_calibration.html#aux-encoder-calibration"><span class="std std-ref">full output encoder calibration</span></a>. See <a class="reference internal" href="#aux-encoders"><span class="std std-ref">Aux Encoder Modes</span></a>
+for the recommended modes.</p>
+</div>
+</section>
+<section id="mounting-checklist">
+<h2>Mounting checklist<a class="headerlink" href="#mounting-checklist" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Mount the magnet and the encoder according to the tables above.</p></li>
+<li><p>Connect an external encoder to the MD with a PicoBlade cable assembly and connect power to the MD.</p></li>
+<li><p>Set the encoder in the motor config file, or directly in the registers, and save it to the MD.</p></li>
+<li><p>Calibrate the MD using the <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span></code> command.</p></li>
+<li><p>If an output encoder is used, calibrate it using the <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span> <span class="pre">-e</span> <span class="pre">aux</span></code> command.</p></li>
+<li><p>Test the encoders using <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">main</span></code> (and <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code>).</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code> and check that there are no errors and that the test results (min, max
+and stddev errors) are within your expectations.</p></li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The tolerances above are sub-millimeter. Use CNC-machined brackets for mounting the encoder and the
+MD. 3D printed parts often do not provide enough precision and stiffness (especially after heating
+up), which leads to noisy and unreliable readings.</p>
+</div>
 </section>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="aux-encoder-modes">
@@ -716,56 +855,82 @@ the table below:</p>
 </table>
 </div>
 </section>
-<section class="tex2jax_ignore mathjax_ignore" id="me-am-mechanical-mounting">
-<h1>ME-am - Mechanical mounting<a class="headerlink" href="#me-am-mechanical-mounting" title="Link to this heading">#</a></h1>
-<p>How to add an encoder to the driver setup:</p>
-<ul class="simple">
-<li><p>make sure the encoder sensor is placed correctly:</p></li>
-</ul>
-<figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../_images/output_encoder_cross.png" />
-</figure>
-<ul class="simple">
-<li><ul>
-<li><p>in case of axially placed sensors make sure they are placed in center at correct height above
-the magnet (1 mm is usually optimal),</p></li>
-<li><p>in case of non-axial configuration make sure the magnet is close to the ring magnet (&lt;0.5mm)
-and the sensor IC is at least 2mm above or below the ring magnet horizontal plane.</p></li>
-</ul>
-</li>
-<li><p>Connect the MD with the encoder using a picoblade series cable assembly and connect power to the
-MD,</p></li>
-<li><p>Modify the motor config file, or directly access registers, according to your setup and save it to
-the MD,</p></li>
-<li><p>Calibrate the MD using <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span></code> command,</p></li>
-<li><p>(if applicable) Calibrate the output encoder using <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">calibration</span> <span class="pre">-e</span> <span class="pre">aux</span></code> command</p></li>
-<li><p>Test the encoders using <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">main</span></code> (and <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">aux</span></code>) command.</p></li>
-<li><p>Use the <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">info</span></code> command to make sure there are no errors and the test results (min,
-max and stddev errors) are within your expectations.</p></li>
-<li><p>The external encoder is ready to use!</p></li>
-</ul>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Most of the auxialary encoder require sum-millimeter mounting for conitnous and reliable operation.
-It is recommended to use CNC-machined mounting brackets for attaching the encoder. 3D printed enclosures
-often do not provide sufficient precision and stiffnes (especially after heating up), and can lead to
-more noisy and reliable readings.</p>
-</div>
-</section>
 <section class="tex2jax_ignore mathjax_ignore" id="drives-with-dual-encoders">
 <span id="dual-encoders"></span><h1>Drives with DUAL encoders<a class="headerlink" href="#drives-with-dual-encoders" title="Link to this heading">#</a></h1>
-<p>Some actuators, like the MA-P-110, use two encoders coupled by gears with a 35:36 ratio. Because
-the two gears turn at slightly different speeds, the phase difference between their readings
-changes as the output rotates. The drive uses this difference (the Vernier principle) to compute
-the absolute output shaft position, without an encoder mounted directly on the output.</p>
+<p>Some actuators, like the MA-P-110, use two encoders coupled by gears with slightly different teeth
+counts (36 and 35 teeth in the MA-P-110). Because the two gears turn at slightly different speeds,
+the phase difference between their readings changes as the output rotates. The drive uses this
+difference (the Vernier principle) to compute the absolute output shaft position, without an
+encoder mounted directly on the output.</p>
+<figure class="align-center" id="id9">
+<img alt="Motor with a central gear driving two encoder gears, each carrying a magnet" class="no-scaled-link" src="../_images/encoder_dual_motor.jpg" style="width: 600px;" />
+<figcaption>
+<p><span class="caption-number">Fig. 27 </span><span class="caption-text">Example DUAL encoder hardware - a gear on the motor drives two gears with different teeth counts,
+each with a magnet read by one encoder</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
 <p>Compared to a ring encoder, this gives high precision with a simpler mechanical design. The
-trade-off is a limited absolute measurement range of <strong>0 - 35 rad</strong>. Outside this range the
-absolute position wraps around.</p>
+trade-off is a limited absolute measurement range, which depends on the teeth combination:</p>
+<ul class="simple">
+<li><p>motor absolute position: <code class="docutils literal notranslate"><span class="pre">2π</span> <span class="pre">×</span> <span class="pre">main</span> <span class="pre">teeth</span></code> rad,</p></li>
+<li><p>output shaft absolute position: <code class="docutils literal notranslate"><span class="pre">2π</span> <span class="pre">×</span> <span class="pre">main</span> <span class="pre">teeth</span> <span class="pre">×</span> <span class="pre">gear</span> <span class="pre">ratio</span></code> rad (<code class="docutils literal notranslate"><span class="pre">gear</span> <span class="pre">ratio</span></code> as set in the
+motor config, &lt; 1 for a reducer).</p></li>
+</ul>
+<p>Outside this range the absolute position wraps around. For the MA-P-110 the output shaft range is
+<strong>0 - 35 rad</strong>.</p>
+<section id="gear-teeth-configuration">
+<h2>Gear teeth configuration<a class="headerlink" href="#gear-teeth-configuration" title="Link to this heading">#</a></h2>
+<p>From firmware v3.0.3 the teeth counts are configurable. The defaults (main 36, aux 35) match the
+MA-P-110.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Register</p></th>
+<th class="head"><p>Addr</p></th>
+<th class="head"><p>CANopen</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dualEncoderTeethMain</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x028</span></code></p></td>
+<td><p>0x2002:08</p></td>
+<td><p>36</p></td>
+<td><p>Teeth on the main encoder gear</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dualEncoderTeethAux</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x029</span></code></p></td>
+<td><p>0x2002:09</p></td>
+<td><p>35</p></td>
+<td><p>Teeth on the aux encoder gear</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">candletool</span> <span class="n">md</span> <span class="o">--</span><span class="nb">id</span> <span class="mi">100</span> <span class="n">register</span> <span class="n">write</span> <span class="n">dualEncoderTeethMain</span> <span class="mi">36</span>
+<span class="n">candletool</span> <span class="n">md</span> <span class="o">--</span><span class="nb">id</span> <span class="mi">100</span> <span class="n">register</span> <span class="n">write</span> <span class="n">dualEncoderTeethAux</span> <span class="mi">35</span>
+</pre></div>
+</div>
+<p>The aux teeth count must be a multiple of the difference between the two counts (for example
+36 / 35 or 40 / 36). Otherwise the drive reports <code class="docutils literal notranslate"><span class="pre">ERROR_MOTOR_PARAMS</span></code> in DUAL mode. Changing a teeth
+count clears the stored zero, so save the configuration, reboot and zero the drive again.
+<code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">--id</span> <span class="pre">100</span> <span class="pre">info</span></code> shows the configured teeth counts in the aux encoder section.</p>
+</section>
 <section id="actuator-setup">
 <h2>Actuator setup<a class="headerlink" href="#actuator-setup" title="Link to this heading">#</a></h2>
 <p>Keep the measurement range in mind when setting up the actuator. If your application depends on
-absolute position, set the zero position near the middle of the range (17.5 rad), so the joint can
-move the same distance in both directions without leaving it.</p>
+absolute position, set the zero position near the middle of the range, so the joint can move the
+same distance in both directions without leaving it.</p>
+<p>At startup the absolute position only selects the main encoder turn; the angle within the turn comes
+from the main encoder. For this the drive stores the main encoder angle when it is zeroed. After
+zeroing, always save the configuration.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Drives zeroed on firmware v3.0.2 or older have no stored main encoder angle. After updating to
+v3.0.3 they start using the old method and report <code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on the aux encoder.
+Zero the drive and save the configuration to clear it. The same warning appears if the startup
+absolute position does not match the stored zero (for example a gear slipped).</p>
+</div>
 <p>The absolute position is available in the <code class="docutils literal notranslate"><span class="pre">dualEncoderAbsPosition</span></code> register (<code class="docutils literal notranslate"><span class="pre">0x027</span></code>). It is not
 affected by offsets or zeroing, so you can always use it to check where the joint is within the
 range:</p>
@@ -859,9 +1024,15 @@ range:</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rls-precision-encoders">RLS Precision Encoders</a></li>
 </ul>
 </li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#magnet-positioning-for-md-and-me-am-encoders">Magnet positioning for MD and ME-am encoders</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#axial-configuration">Axial configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#non-axial-configuration">Non-axial configuration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mounting-checklist">Mounting checklist</a></li>
+</ul>
+</li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#aux-encoder-modes">Aux Encoder Modes</a></li>
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#me-am-mechanical-mounting">ME-am - Mechanical mounting</a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#drives-with-dual-encoders">Drives with DUAL encoders</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gear-teeth-configuration">Gear teeth configuration</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#actuator-setup">Actuator setup</a></li>
 </ul>
 </li>

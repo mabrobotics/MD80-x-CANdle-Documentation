@@ -741,11 +741,19 @@ A type the drive cannot use on that port is rejected with abort 0x06090030.</p>
 <td><p>Calibration Mode</p></td>
 <td><p>0 full, 1 direction only</p></td>
 </tr>
+<tr class="row-even"><td><p>0x2002:8</p></td>
+<td><p>Dual Encoder Main Teeth</p></td>
+<td><p>teeth on the main encoder gear, DUAL mode only</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2002:9</p></td>
+<td><p>Dual Encoder Aux Teeth</p></td>
+<td><p>teeth on the aux encoder gear, DUAL mode only</p></td>
+</tr>
 </tbody>
 </table>
 </div>
 <p><a class="reference internal" href="../../encoders.html#aux-encoders"><span class="std std-ref">Aux Encoder Modes</span></a> explains what each mode does. Changing 0x2002:3 sets the restart
-required warning in Misc Status; the new mode takes effect after the next reboot.</p>
+required and saving required warnings; the new mode takes effect after save and reboot.</p>
 </section>
 <section id="controller-gains">
 <h2>6. Controller gains<a class="headerlink" href="#controller-gains" title="Link to this heading">#</a></h2>

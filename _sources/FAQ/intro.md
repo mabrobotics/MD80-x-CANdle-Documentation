@@ -20,8 +20,11 @@ FORMAT NOTE (humans + agents):
 | Firmware update hangs / bootloader not entered | [](faq-update-fails) |
 | Drive has ID 100 after update/recovery | [](faq-id-100) |
 | CAN ID / datarate not saved after power cycle | [](faq-can-not-persistent) |
+| Should I calibrate my actuator? | [](faq-what-is-calibration) |
 | Calibration fails / pole pair detection failed | [](faq-calibration-failed) |
 | `WARNING_LOW_ACCURACY` on main encoder | [](faq-low-accuracy) |
+| Slow torque response / change torque bandwidth | [](faq-torque-bandwidth) |
+| `WARNING_LOW_ACCURACY` on output encoder (DUAL mode) | [](faq-dual-low-accuracy) |
 | Output (aux) encoder errors | [](faq-aux-encoder) |
 | Motor does not move after enable | [](faq-enable-sequence) |
 | Motor stops / disables during idle periods | [](faq-watchdog) |
@@ -245,6 +248,23 @@ parameters use different units - convert config values ([System Units](canopen_u
 
 ## Calibration and encoders
 
+(faq-what-is-calibration)=
+### What is calibration and should I run it?
+
+Calibration measures the motor-driver assembly and saves the results in the drive: pole pairs,
+encoder eccentricity, phase resistance and inductance, and the current controller gains for the
+configured torque bandwidth. Output encoder calibration (`-e aux`) is a separate routine.
+
+- **MAB actuators: no.** They come factory-calibrated. Do not recalibrate unless MAB Robotics
+  technical support advises you to.
+- **Custom actuator: yes, once** - when the MD is first mounted on the motor, or after anything in the
+  motor-driver assembly changes (motor, magnet, encoder, driver).
+- Calibration under wrong conditions (loaded or blocked shaft, wrong config, bad phase connections)
+  can permanently damage the driver. Run it with the shaft free to rotate and no load.
+- Only changing the torque bandwidth? No calibration needed - see [](faq-torque-bandwidth).
+
+See [Calibration](calibration).
+
 (faq-calibration-failed)=
 ### Calibration failed
 
@@ -277,12 +297,20 @@ Operating an improperly connected motor can damage the driver and is hazardous.
 **Cause:** magnet too far / off-axis from the encoder IC.
 
 - Present on all MA-p-100-30 units by design - compensated in calibration, safe to operate.
-- Custom builds - magnet spec:
-  - 6 mm Ø × 2.5 mm, diametrically magnetized
-  - air gap **1 mm ± 0.25 mm** (1 mm optimal), magnet on the same axis as the encoder IC
-  - loose fit + glue (magnet tolerance up to ±0.1 mm)
-  - calibration compensates off-axis error up to ~1 mm
+- Custom builds - check magnet placement against
+  [Magnet positioning for MD and ME-am encoders](encoder_positioning): magnet 6 mm Ø × 2.5 mm, diametrically
+  magnetized, **1.2 ± 0.2 mm** from the encoder IC, max 0.5 mm axis offset, max 0.2° tilt.
 - Check with `candletool md test encoder main --id <id>`.
+
+(faq-dual-low-accuracy)=
+### `WARNING_LOW_ACCURACY` on output encoder in DUAL mode
+
+**Cause:** the drive has no stored DUAL zero, or the startup absolute position does not match it.
+
+- Drives zeroed on firmware 3.0.2 or older: zero again and save after updating to 3.0.3+.
+- Teeth counts changed: the stored zero was cleared - save, reboot, zero and save again.
+- Still present after zeroing: check the gears for slip or backlash.
+- See [Drives with DUAL encoders](dual_encoders).
 
 (faq-aux-encoder)=
 ### Output (aux) encoder issues
@@ -375,7 +403,16 @@ Not strictly required, but recommended - both cause a torque discontinuity.
 (faq-torque-bandwidth)=
 ### Too-low torque bandwidth
 
-Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts). Increase bandwidth in .cfg or register, then recalibrate. Trade-off: higher bandwidth = more audible hiss.
+Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts).
+Trade-off: higher bandwidth = more audible hiss. Start at 1 kHz for dynamic applications.
+
+No full recalibration needed (do not recalibrate MAB actuators):
+
+1. Write `motorTorqueBandwidth` (`0x018`).
+2. Write `1` to `runCalibratePiGains` (`0x085`) - new current PI gains are applied, **not saved**.
+3. Test. Write `1` to `runSaveCmd` (`0x080`) to keep them after power cycle.
+
+CANopen: step 2 is 0x2023:6. See [Changing the torque bandwidth](torque_bandwidth_change).
 
 (faq-update-rate)=
 ### What update rate can I achieve?
@@ -465,7 +502,8 @@ See [Commands](candletool_commands).
 |---|---|---|
 | MDCO 2.5.x (legacy) | `md_1.1.eds` | [CANopen \[LEGACY\]](md_canopen_co25) |
 | MDCO 3.0.1 | `md_1.2.eds` | [CANopen](md_canopen) |
-| MDCO 3.0.2+ | `md_1.3.eds` | [CANopen](md_canopen). Recommended. |
+| MDCO 3.0.2 | `md_1.3.eds` | [CANopen](md_canopen) |
+| MDCO 3.0.3+ | `md_1.4.eds` | [CANopen](md_canopen). Recommended. |
 
 - The two generations are **not compatible** - same indices, different meaning (e.g. 0x2003 is
   System Command on 2.5.x, Torque Sensor on 3.x). Use the EDS as source of truth.

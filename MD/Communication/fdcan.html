@@ -1240,18 +1240,18 @@ releases introduce new features.</p>
 </tr>
 <tr class="row-even"><td class="text-left"><p>motorResistance</p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">0x01B</span></code></p></td>
-<td class="text-center"><p><strong>RO</strong></p></td>
+<td class="text-center"><p>RW</p></td>
 <td class="text-left"><p>float32</p></td>
 <td class="text-left"><p>1 mΩ–50 Ω</p></td>
-<td class="text-left"><p>Measured motor phase resistance (d-axis).</p></td>
+<td class="text-left"><p>Motor phase resistance. Per-phase value from v3.0.3, d-axis value before. Measured during calibration, or set by hand (from v3.0.1, 0 = measure). Used by <code class="docutils literal notranslate"><span class="pre">runCalibratePiGains</span></code>.</p></td>
 <td class="text-left"><p><strong>Active</strong></p></td>
 </tr>
 <tr class="row-odd"><td class="text-left"><p>motorInductance</p></td>
 <td class="text-center"><p><code class="docutils literal notranslate"><span class="pre">0x01C</span></code></p></td>
-<td class="text-center"><p><strong>RO</strong></p></td>
+<td class="text-center"><p>RW</p></td>
 <td class="text-left"><p>float32</p></td>
 <td class="text-left"><p>10 nH–50 H</p></td>
-<td class="text-left"><p>Measured motor phase inductance (d-axis).</p></td>
+<td class="text-left"><p>Motor phase inductance. Per-phase value from v3.0.3, d-axis value before. Measured during calibration, or set by hand (from v3.0.1, 0 = measure). Used by <code class="docutils literal notranslate"><span class="pre">runCalibratePiGains</span></code>.</p></td>
 <td class="text-left"><p><strong>Active</strong></p></td>
 </tr>
 <tr class="row-even"><td class="text-left"><p>motorKV</p></td>
@@ -1359,6 +1359,22 @@ releases introduce new features.</p>
 <td><p>-</p></td>
 <td><p>Absolute position [rad] computed from main and aux encoders, valid only in DUAL encoder mode</p></td>
 <td><p><strong>Active</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>dualEncoderTeethMain</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0x028</span></code></p></td>
+<td><p>RW</p></td>
+<td><p>uint16</p></td>
+<td><p>≥ 1 (default 36)</p></td>
+<td><p>Teeth on the main encoder gear in DUAL encoder mode. Changing it clears the stored DUAL zero - zero and save again</p></td>
+<td><p><strong>Active</strong><br>from v3.0.3</p></td>
+</tr>
+<tr class="row-odd"><td><p>dualEncoderTeethAux</p></td>
+<td class="text-right"><p><code class="docutils literal notranslate"><span class="pre">0x029</span></code></p></td>
+<td><p>RW</p></td>
+<td><p>uint16</p></td>
+<td><p>≥ 1 (default 35)</p></td>
+<td><p>Teeth on the aux encoder gear in DUAL encoder mode. Changing it clears the stored DUAL zero - zero and save again</p></td>
+<td><p><strong>Active</strong><br>from v3.0.3</p></td>
 </tr>
 </tbody>
 </table>

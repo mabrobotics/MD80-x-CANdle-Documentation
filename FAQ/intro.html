@@ -498,9 +498,11 @@ document.write(`
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-and-encoders">Calibration and encoders</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-calibration-and-should-i-run-it">What is calibration and should I run it?</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-failed">Calibration failed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-terminals-not-soldered-properly">Motor terminals not soldered properly</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#warning-low-accuracy-on-main-encoder"><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on main encoder</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#warning-low-accuracy-on-output-encoder-in-dual-mode"><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on output encoder in DUAL mode</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-aux-encoder-issues">Output (aux) encoder issues</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-r-l-differ-from-the-cfg-file">Motor R/L differ from the .cfg file</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-do-i-check-if-my-motor-works-properly">How do I check if my motor works properly?</a></li>
@@ -583,31 +585,40 @@ FORMAT NOTE (humans + agents):
 <tr class="row-odd"><td><p>CAN ID / datarate not saved after power cycle</p></td>
 <td><p><a class="reference internal" href="#faq-can-not-persistent"><span class="std std-ref">CAN ID / datarate / watchdog not saved after power cycle</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Calibration fails / pole pair detection failed</p></td>
+<tr class="row-even"><td><p>Should I calibrate my actuator?</p></td>
+<td><p><a class="reference internal" href="#faq-what-is-calibration"><span class="std std-ref">What is calibration and should I run it?</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Calibration fails / pole pair detection failed</p></td>
 <td><p><a class="reference internal" href="#faq-calibration-failed"><span class="std std-ref">Calibration failed</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on main encoder</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on main encoder</p></td>
 <td><p><a class="reference internal" href="#faq-low-accuracy"><span class="std std-ref">WARNING_LOW_ACCURACY on main encoder</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Output (aux) encoder errors</p></td>
+<tr class="row-odd"><td><p>Slow torque response / change torque bandwidth</p></td>
+<td><p><a class="reference internal" href="#faq-torque-bandwidth"><span class="std std-ref">Too-low torque bandwidth</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on output encoder (DUAL mode)</p></td>
+<td><p><a class="reference internal" href="#faq-dual-low-accuracy"><span class="std std-ref">WARNING_LOW_ACCURACY on output encoder in DUAL mode</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Output (aux) encoder errors</p></td>
 <td><p><a class="reference internal" href="#faq-aux-encoder"><span class="std std-ref">Output (aux) encoder issues</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Motor does not move after enable</p></td>
+<tr class="row-even"><td><p>Motor does not move after enable</p></td>
 <td><p><a class="reference internal" href="#faq-enable-sequence"><span class="std std-ref">Motor does not move after sending commands</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Motor stops / disables during idle periods</p></td>
+<tr class="row-odd"><td><p>Motor stops / disables during idle periods</p></td>
 <td><p><a class="reference internal" href="#faq-watchdog"><span class="std std-ref">Motor stops or disables during idle periods (watchdog)</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Motor temperature reads &gt; 100 °C at room temp</p></td>
+<tr class="row-even"><td><p>Motor temperature reads &gt; 100 °C at room temp</p></td>
 <td><p><a class="reference internal" href="#faq-thermistor"><span class="std std-ref">Motor temperature reads &gt; 100 °C at room temperature</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>MOSFET / driver failure after hard braking</p></td>
+<tr class="row-odd"><td><p>MOSFET / driver failure after hard braking</p></td>
 <td><p><a class="reference internal" href="#faq-regen"><span class="std std-ref">MOSFET / driver failure during hard braking</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>CANopen: object missing, wrong mode, Set Zero no effect</p></td>
+<tr class="row-even"><td><p>CANopen: object missing, wrong mode, Set Zero no effect</p></td>
 <td><p><a class="reference internal" href="#faq-mdco-eds"><span class="std std-ref">Which EDS? Object missing / documentation does not match</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>CANopen: new profile velocity applied one move late</p></td>
+<tr class="row-odd"><td><p>CANopen: new profile velocity applied one move late</p></td>
 <td><p><a class="reference internal" href="#faq-mdco-profile"><span class="std std-ref">Profile Position: new velocity applied one move late / start timing jitter</span></a></p></td>
 </tr>
 </tbody>
@@ -876,6 +887,22 @@ parameters use different units - convert config values (<a class="reference inte
 <hr class="docutils" />
 <section id="calibration-and-encoders">
 <h2>Calibration and encoders<a class="headerlink" href="#calibration-and-encoders" title="Link to this heading">#</a></h2>
+<section id="what-is-calibration-and-should-i-run-it">
+<span id="faq-what-is-calibration"></span><h3>What is calibration and should I run it?<a class="headerlink" href="#what-is-calibration-and-should-i-run-it" title="Link to this heading">#</a></h3>
+<p>Calibration measures the motor-driver assembly and saves the results in the drive: pole pairs,
+encoder eccentricity, phase resistance and inductance, and the current controller gains for the
+configured torque bandwidth. Output encoder calibration (<code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">aux</span></code>) is a separate routine.</p>
+<ul class="simple">
+<li><p><strong>MAB actuators: no.</strong> They come factory-calibrated. Do not recalibrate unless MAB Robotics
+technical support advises you to.</p></li>
+<li><p><strong>Custom actuator: yes, once</strong> - when the MD is first mounted on the motor, or after anything in the
+motor-driver assembly changes (motor, magnet, encoder, driver).</p></li>
+<li><p>Calibration under wrong conditions (loaded or blocked shaft, wrong config, bad phase connections)
+can permanently damage the driver. Run it with the shaft free to rotate and no load.</p></li>
+<li><p>Only changing the torque bandwidth? No calibration needed - see <a class="reference internal" href="#faq-torque-bandwidth"><span class="std std-ref">Too-low torque bandwidth</span></a>.</p></li>
+</ul>
+<p>See <a class="reference internal" href="../MD/config_calibration.html#calibration"><span class="std std-ref">Calibration</span></a>.</p>
+</section>
 <section id="calibration-failed">
 <span id="faq-calibration-failed"></span><h3>Calibration failed<a class="headerlink" href="#calibration-failed" title="Link to this heading">#</a></h3>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -928,15 +955,20 @@ parameters use different units - convert config values (<a class="reference inte
 <p><strong>Cause:</strong> magnet too far / off-axis from the encoder IC.</p>
 <ul class="simple">
 <li><p>Present on all MA-p-100-30 units by design - compensated in calibration, safe to operate.</p></li>
-<li><p>Custom builds - magnet spec:</p>
-<ul>
-<li><p>6 mm Ø × 2.5 mm, diametrically magnetized</p></li>
-<li><p>air gap <strong>1 mm ± 0.25 mm</strong> (1 mm optimal), magnet on the same axis as the encoder IC</p></li>
-<li><p>loose fit + glue (magnet tolerance up to ±0.1 mm)</p></li>
-<li><p>calibration compensates off-axis error up to ~1 mm</p></li>
-</ul>
-</li>
+<li><p>Custom builds - check magnet placement against
+<a class="reference internal" href="../MD/encoders.html#encoder-positioning"><span class="std std-ref">Magnet positioning for MD and ME-am encoders</span></a>: magnet 6 mm Ø × 2.5 mm, diametrically
+magnetized, <strong>1.2 ± 0.2 mm</strong> from the encoder IC, max 0.5 mm axis offset, max 0.2° tilt.</p></li>
 <li><p>Check with <code class="docutils literal notranslate"><span class="pre">candletool</span> <span class="pre">md</span> <span class="pre">test</span> <span class="pre">encoder</span> <span class="pre">main</span> <span class="pre">--id</span> <span class="pre">&lt;id&gt;</span></code>.</p></li>
+</ul>
+</section>
+<section id="warning-low-accuracy-on-output-encoder-in-dual-mode">
+<span id="faq-dual-low-accuracy"></span><h3><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on output encoder in DUAL mode<a class="headerlink" href="#warning-low-accuracy-on-output-encoder-in-dual-mode" title="Link to this heading">#</a></h3>
+<p><strong>Cause:</strong> the drive has no stored DUAL zero, or the startup absolute position does not match it.</p>
+<ul class="simple">
+<li><p>Drives zeroed on firmware 3.0.2 or older: zero again and save after updating to 3.0.3+.</p></li>
+<li><p>Teeth counts changed: the stored zero was cleared - save, reboot, zero and save again.</p></li>
+<li><p>Still present after zeroing: check the gears for slip or backlash.</p></li>
+<li><p>See <a class="reference internal" href="../MD/encoders.html#dual-encoders"><span class="std std-ref">Drives with DUAL encoders</span></a>.</p></li>
 </ul>
 </section>
 <section id="output-aux-encoder-issues">
@@ -1040,7 +1072,15 @@ watchdog - <strong>not recommended</strong>, drive keeps executing last command 
 </section>
 <section id="too-low-torque-bandwidth">
 <span id="faq-torque-bandwidth"></span><h3>Too-low torque bandwidth<a class="headerlink" href="#too-low-torque-bandwidth" title="Link to this heading">#</a></h3>
-<p>Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts). Increase bandwidth in .cfg or register, then recalibrate. Trade-off: higher bandwidth = more audible hiss.</p>
+<p>Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts).
+Trade-off: higher bandwidth = more audible hiss. Start at 1 kHz for dynamic applications.</p>
+<p>No full recalibration needed (do not recalibrate MAB actuators):</p>
+<ol class="arabic simple">
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">motorTorqueBandwidth</span></code> (<code class="docutils literal notranslate"><span class="pre">0x018</span></code>).</p></li>
+<li><p>Write <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">runCalibratePiGains</span></code> (<code class="docutils literal notranslate"><span class="pre">0x085</span></code>) - new current PI gains are applied, <strong>not saved</strong>.</p></li>
+<li><p>Test. Write <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">runSaveCmd</span></code> (<code class="docutils literal notranslate"><span class="pre">0x080</span></code>) to keep them after power cycle.</p></li>
+</ol>
+<p>CANopen: step 2 is 0x2023:6. See <a class="reference internal" href="../MD/config_calibration.html#torque-bandwidth-change"><span class="std std-ref">Changing the torque bandwidth</span></a>.</p>
 </section>
 <section id="what-update-rate-can-i-achieve">
 <span id="faq-update-rate"></span><h3>What update rate can I achieve?<a class="headerlink" href="#what-update-rate-can-i-achieve" title="Link to this heading">#</a></h3>
@@ -1148,8 +1188,12 @@ See <a class="reference internal" href="../CANdle-SDK/candletool/Commands.html#c
 <td><p><code class="docutils literal notranslate"><span class="pre">md_1.2.eds</span></code></p></td>
 <td><p><a class="reference internal" href="../MD/Communication/canopen/intro.html#md-canopen"><span class="std std-ref">CANopen</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>MDCO 3.0.2+</p></td>
+<tr class="row-even"><td><p>MDCO 3.0.2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">md_1.3.eds</span></code></p></td>
+<td><p><a class="reference internal" href="../MD/Communication/canopen/intro.html#md-canopen"><span class="std std-ref">CANopen</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>MDCO 3.0.3+</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">md_1.4.eds</span></code></p></td>
 <td><p><a class="reference internal" href="../MD/Communication/canopen/intro.html#md-canopen"><span class="std std-ref">CANopen</span></a>. Recommended.</p></td>
 </tr>
 </tbody>
@@ -1331,9 +1375,11 @@ support.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-and-encoders">Calibration and encoders</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-calibration-and-should-i-run-it">What is calibration and should I run it?</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#calibration-failed">Calibration failed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-terminals-not-soldered-properly">Motor terminals not soldered properly</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#warning-low-accuracy-on-main-encoder"><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on main encoder</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#warning-low-accuracy-on-output-encoder-in-dual-mode"><code class="docutils literal notranslate"><span class="pre">WARNING_LOW_ACCURACY</span></code> on output encoder in DUAL mode</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#output-aux-encoder-issues">Output (aux) encoder issues</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#motor-r-l-differ-from-the-cfg-file">Motor R/L differ from the .cfg file</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-do-i-check-if-my-motor-works-properly">How do I check if my motor works properly?</a></li>

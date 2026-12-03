@@ -514,7 +514,7 @@ controllers are based on a regular PID controller design with an anti-windup blo
 controller, as in many systems, the error integration may grow to very large numbers, completely
 overwhelming ‘P’ and ‘D’ parts of the controller.</p>
 <figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../../_images/limiters1.png" />
+<img alt="candle" class="no-scaled-link" src="../../_images/limiters.png" />
 </figure>
 <section id="velocity-pid">
 <h2>Velocity PID<a class="headerlink" href="#velocity-pid" title="Link to this heading">#</a></h2>
@@ -529,7 +529,7 @@ current/torque controller. The parameters of the controller are:</p>
 <li><p>I windup (maximal output of an integral part)</p></li>
 </ul>
 <figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../../_images/velocity_pid1.png" />
+<img alt="candle" class="no-scaled-link" src="../../_images/velocity_pid.png" />
 </figure>
 </section>
 <section id="position-pid">
@@ -559,7 +559,7 @@ following parameters:</p>
 <p>To properly tune the controller, it is recommended to first tune the velocity controller (in
 velocity PID mode), and then the position PID. The controller can be described with a diagram:</p>
 <figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../../_images/position_pid1.png" />
+<img alt="candle" class="no-scaled-link" src="../../_images/position_pid.png" />
 </figure>
 </section>
 <section id="impedance-pd">
@@ -610,7 +610,7 @@ the driver.</p></li>
 changes with predefined acceleration and deceleration. The trajectory generator module interpolates
 between two velocity setpoints to achieve constant acceleration.</p>
 <figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../../_images/velocity_profile_generator_CANdle1.png" />
+<img alt="candle" class="no-scaled-link" src="../../_images/velocity_profile_generator_CANdle.png" />
 </figure>
 </section>
 <section class="tex2jax_ignore mathjax_ignore" id="position-profile">
@@ -620,7 +620,7 @@ changes with predefined acceleration, deceleration, and velocity. The trajectory
 interpolates between two position setpoints to achieve constant acceleration, and linearly changing
 velocity.</p>
 <figure class="align-center">
-<img alt="candle" class="no-scaled-link" src="../../_images/position_profile_generator_CANdle1.png" />
+<img alt="candle" class="no-scaled-link" src="../../_images/position_profile_generator_CANdle.png" />
 </figure>
 <section id="controller-implementation">
 <h2>Controller implementation<a class="headerlink" href="#controller-implementation" title="Link to this heading">#</a></h2>
