@@ -20,8 +20,10 @@ FORMAT NOTE (humans + agents):
 | Firmware update hangs / bootloader not entered | [](faq-update-fails) |
 | Drive has ID 100 after update/recovery | [](faq-id-100) |
 | CAN ID / datarate not saved after power cycle | [](faq-can-not-persistent) |
+| Should I calibrate my actuator? | [](faq-what-is-calibration) |
 | Calibration fails / pole pair detection failed | [](faq-calibration-failed) |
 | `WARNING_LOW_ACCURACY` on main encoder | [](faq-low-accuracy) |
+| Slow torque response / change torque bandwidth | [](faq-torque-bandwidth) |
 | `WARNING_LOW_ACCURACY` on output encoder (DUAL mode) | [](faq-dual-low-accuracy) |
 | Output (aux) encoder errors | [](faq-aux-encoder) |
 | Motor does not move after enable | [](faq-enable-sequence) |
@@ -246,6 +248,23 @@ parameters use different units - convert config values ([System Units](canopen_u
 
 ## Calibration and encoders
 
+(faq-what-is-calibration)=
+### What is calibration and should I run it?
+
+Calibration measures the motor-driver assembly and saves the results in the drive: pole pairs,
+encoder eccentricity, phase resistance and inductance, and the current controller gains for the
+configured torque bandwidth. Output encoder calibration (`-e aux`) is a separate routine.
+
+- **MAB actuators: no.** They come factory-calibrated. Do not recalibrate unless MAB Robotics
+  technical support advises you to.
+- **Custom actuator: yes, once** - when the MD is first mounted on the motor, or after anything in the
+  motor-driver assembly changes (motor, magnet, encoder, driver).
+- Calibration under wrong conditions (loaded or blocked shaft, wrong config, bad phase connections)
+  can permanently damage the driver. Run it with the shaft free to rotate and no load.
+- Only changing the torque bandwidth? No calibration needed - see [](faq-torque-bandwidth).
+
+See [Calibration](calibration).
+
 (faq-calibration-failed)=
 ### Calibration failed
 
@@ -384,7 +403,16 @@ Not strictly required, but recommended - both cause a torque discontinuity.
 (faq-torque-bandwidth)=
 ### Too-low torque bandwidth
 
-Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts). Increase bandwidth in .cfg or register, then recalibrate. Trade-off: higher bandwidth = more audible hiss.
+Low torque bandwidth → slow current loop → poor behavior in dynamic scenarios (impacts).
+Trade-off: higher bandwidth = more audible hiss. Start at 1 kHz for dynamic applications.
+
+No full recalibration needed (do not recalibrate MAB actuators):
+
+1. Write `motorTorqueBandwidth` (`0x018`).
+2. Write `1` to `runCalibratePiGains` (`0x085`) - new current PI gains are applied, **not saved**.
+3. Test. Write `1` to `runSaveCmd` (`0x080`) to keep them after power cycle.
+
+CANopen: step 2 is 0x2023:6. See [Changing the torque bandwidth](torque_bandwidth_change).
 
 (faq-update-rate)=
 ### What update rate can I achieve?

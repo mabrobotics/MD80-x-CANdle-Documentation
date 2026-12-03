@@ -637,8 +637,8 @@ releases introduce new features.
 | motorIMax         | `0x016` | RW | float32    | > 0   | Maximum allowable phase current.<br>Clamped to value of `maxDriverCurrent` (0x701).  | **Active** |
 | motorGearRatio    | `0x017` | RW | float32    | –     | Gear ratio. Values < 1 indicate a reducer, values > 1 indicate a multiplier (e.g. 2:1 reduction → 0.5). | **Active** ||
 | motorTorqueBandwidth  | `0x018` | RW | uint16 | 1–5000 Hz    | Desired torque control bandwidth. | **Active** |
-| motorResistance   | `0x01B` | **RO** | float32    | 1 mΩ–50 Ω     | Measured motor phase resistance. Per-phase value from v3.0.3, d-axis value before. | **Active** |
-| motorInductance   | `0x01C` | **RO** | float32    | 10 nH–50 H   | Measured motor phase inductance. Per-phase value from v3.0.3, d-axis value before. | **Active** |
+| motorResistance   | `0x01B` | RW | float32    | 1 mΩ–50 Ω     | Motor phase resistance. Per-phase value from v3.0.3, d-axis value before. Measured during calibration, or set by hand (from v3.0.1, 0 = measure). Used by `runCalibratePiGains`. | **Active** |
+| motorInductance   | `0x01C` | RW | float32    | 10 nH–50 H   | Motor phase inductance. Per-phase value from v3.0.3, d-axis value before. Measured during calibration, or set by hand (from v3.0.1, 0 = measure). Used by `runCalibratePiGains`. | **Active** |
 | motorKV           | `0x01D` | RW | uint16     | 1 - 65000     | Motor speed constant (RPM/V). | **Active** |
 | motorCalibrationMode  | `0x01E` | RW | uint8  | 0 or 1        | Calibration mode (`FULL = 0`, `NOPPDET = 1`). | **Active** |
 | motorThermistorType   | `0x01F` | RW | uint8  | –  | Connected motor thermistor type. | **Active** |
