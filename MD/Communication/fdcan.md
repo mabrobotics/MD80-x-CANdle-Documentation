@@ -637,8 +637,8 @@ releases introduce new features.
 | motorIMax         | `0x016` | RW | float32    | > 0   | Maximum allowable phase current.<br>Clamped to value of `maxDriverCurrent` (0x701).  | **Active** |
 | motorGearRatio    | `0x017` | RW | float32    | –     | Gear ratio. Values < 1 indicate a reducer, values > 1 indicate a multiplier (e.g. 2:1 reduction → 0.5). | **Active** ||
 | motorTorqueBandwidth  | `0x018` | RW | uint16 | 1–5000 Hz    | Desired torque control bandwidth. | **Active** |
-| motorResistance   | `0x01B` | **RO** | float32    | 1 mΩ–50 Ω     | Measured motor phase resistance (d-axis). | **Active** |
-| motorInductance   | `0x01C` | **RO** | float32    | 10 nH–50 H   | Measured motor phase inductance (d-axis). | **Active** |
+| motorResistance   | `0x01B` | **RO** | float32    | 1 mΩ–50 Ω     | Measured motor phase resistance. Per-phase value from v3.0.3, d-axis value before. | **Active** |
+| motorInductance   | `0x01C` | **RO** | float32    | 10 nH–50 H   | Measured motor phase inductance. Per-phase value from v3.0.3, d-axis value before. | **Active** |
 | motorKV           | `0x01D` | RW | uint16     | 1 - 65000     | Motor speed constant (RPM/V). | **Active** |
 | motorCalibrationMode  | `0x01E` | RW | uint8  | 0 or 1        | Calibration mode (`FULL = 0`, `NOPPDET = 1`). | **Active** |
 | motorThermistorType   | `0x01F` | RW | uint8  | –  | Connected motor thermistor type. | **Active** |
@@ -654,6 +654,8 @@ releases introduce new features.
 | outputEncoderMode               | `0x025` | RW  | uint8     | [0 - 6]       | NONE=0,<br> STARTUP=1,<br>MOTION=2,<br>REPORT=3,<br>MAIN=4 (legacy - valid up to v2.5.4),<br>CALIBRATED_REPORT=5,<br>DUAL=6 | **Active** |
 | outputEncoderCalibrationMode    | `0x026` | RW  | uint8     | [0;1]         | FULL=0,<br> DIRONLY=1 | **Active** |
 | dualEncoderAbsPosition          | `0x027` | **RO**  | float32   | -             | Absolute position [rad] computed from main and aux encoders, valid only in DUAL encoder mode | **Active** |
+| dualEncoderTeethMain            | `0x028` | RW  | uint16    | ≥ 1 (default 36) | Teeth on the main encoder gear in DUAL encoder mode. Changing it clears the stored DUAL zero - zero and save again | **Active**<br>from&nbsp;v3.0.3 |
+| dualEncoderTeethAux             | `0x029` | RW  | uint16    | ≥ 1 (default 35) | Teeth on the aux encoder gear in DUAL encoder mode. Changing it clears the stored DUAL zero - zero and save again | **Active**<br>from&nbsp;v3.0.3 |
 
 ### Main Encoder
 | Register                        | Addr | R/W | Type    | Value   | Description | Status |

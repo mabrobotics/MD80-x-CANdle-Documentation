@@ -22,6 +22,7 @@ FORMAT NOTE (humans + agents):
 | CAN ID / datarate not saved after power cycle | [](faq-can-not-persistent) |
 | Calibration fails / pole pair detection failed | [](faq-calibration-failed) |
 | `WARNING_LOW_ACCURACY` on main encoder | [](faq-low-accuracy) |
+| `WARNING_LOW_ACCURACY` on output encoder (DUAL mode) | [](faq-dual-low-accuracy) |
 | Output (aux) encoder errors | [](faq-aux-encoder) |
 | Motor does not move after enable | [](faq-enable-sequence) |
 | Motor stops / disables during idle periods | [](faq-watchdog) |
@@ -284,6 +285,16 @@ Operating an improperly connected motor can damage the driver and is hazardous.
   - calibration compensates off-axis error up to ~1 mm
 - Check with `candletool md test encoder main --id <id>`.
 
+(faq-dual-low-accuracy)=
+### `WARNING_LOW_ACCURACY` on output encoder in DUAL mode
+
+**Cause:** the drive has no stored DUAL zero, or the startup absolute position does not match it.
+
+- Drives zeroed on firmware 3.0.2 or older: zero again and save after updating to 3.0.3+.
+- Teeth counts changed: the stored zero was cleared - save, reboot, zero and save again.
+- Still present after zeroing: check the gears for slip or backlash.
+- See [Drives with DUAL encoders](dual_encoders).
+
 (faq-aux-encoder)=
 ### Output (aux) encoder issues
 
@@ -465,7 +476,8 @@ See [Commands](candletool_commands).
 |---|---|---|
 | MDCO 2.5.x (legacy) | `md_1.1.eds` | [CANopen \[LEGACY\]](md_canopen_co25) |
 | MDCO 3.0.1 | `md_1.2.eds` | [CANopen](md_canopen) |
-| MDCO 3.0.2+ | `md_1.3.eds` | [CANopen](md_canopen). Recommended. |
+| MDCO 3.0.2 | `md_1.3.eds` | [CANopen](md_canopen) |
+| MDCO 3.0.3+ | `md_1.4.eds` | [CANopen](md_canopen). Recommended. |
 
 - The two generations are **not compatible** - same indices, different meaning (e.g. 0x2003 is
   System Command on 2.5.x, Torque Sensor on 3.x). Use the EDS as source of truth.

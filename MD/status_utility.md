@@ -139,8 +139,8 @@ reached.
 		<tr>
 			<td>WARNING_LOW_ACCURACY</td>
 			<td>30</td>
-			<td>Encoder position readout accuracy may be lower than specified</td>
-			<td>Check encoder physical setup and reboot the MDxx</td>
+			<td>Encoder position readout accuracy may be lower than specified. On the output encoder in DUAL mode: the drive is not zeroed (or was zeroed on firmware older than v3.0.3), or the startup absolute position does not match the stored zero</td>
+			<td>Check encoder physical setup and reboot the MDxx. In DUAL mode zero the drive and save the configuration, see <a href="encoders.html#drives-with-dual-encoders">Drives with DUAL encoders</a></td>
 		</tr>
 	</tbody>
 </table>
@@ -185,6 +185,44 @@ reached.
 			<td>4</td>
 			<td>Problem with motor config file download, or the setup parameters themselves</td>
       		<td>Check the config file again and try to upload one more time</td>
+		</tr>
+	</tbody>
+</table>
+<p></p>
+
+## Configuration errors
+
+<table border="1" cellpadding="2" cellspacing="0"  class="gridlines sheet0" id="sheet0" style="float:center;text-align:center;font-size:11px ;width:100%">
+	<tbody>
+		<tr>
+			<td> <b>Error name</b></td>
+			<td> <b>Error bit</b></td>
+			<td> <b>Error description</b></td>
+      		<td> <b>Action to clear it</b></td>
+		</tr>
+		<tr>
+			<td>ERROR_SAVE</td>
+			<td>1</td>
+			<td>Saving the configuration failed</td>
+      		<td>Try saving again</td>
+		</tr>
+		<tr>
+			<td>ERROR_MOTOR_PARAMS</td>
+			<td>2</td>
+			<td>Invalid motor parameters. In DUAL encoder mode also set when the aux teeth count is not a multiple of the difference between main and aux teeth counts</td>
+      		<td>Correct the config and upload it again</td>
+		</tr>
+		<tr>
+			<td>ERROR_LIMITS</td>
+			<td>3</td>
+			<td>Invalid limits in the configuration</td>
+      		<td>Correct the config and upload it again</td>
+		</tr>
+		<tr>
+			<td>WARNING_SAVING_REQUIRED</td>
+			<td>28</td>
+			<td>A parameter that has to be saved was changed (for example aux encoder mode or dual encoder teeth counts)</td>
+      		<td>Save the configuration</td>
 		</tr>
 	</tbody>
 </table>

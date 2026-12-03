@@ -33,10 +33,15 @@ For more information please refer to [aux encoder](aux_encoders) section.
 
 | Name | Type | Values | Required |
 |------|------|------|------|
-| output encoder | enum | ME_AS_CENTER, ME_AS_OFFAXIS, MB053SFA17BENT00, CM_OFFAXIS | no |
+| output encoder | enum | NONE, ME_AS_CENTER, ME_AS_OFFAXIS, RLS_17B_RS422, CM_OFFAXIS, M24B_CENTER, M24B_OFFAXIS, ONBOARD, RLS_17B_SPI, RLS_ORBIS_RS422, CE300 | no |
 | output encoder default baud | unsigned | 9600-1000000 | no |
-| output encoder mode | enum | STARTUP, MOTION, REPORT, CALIBRATED_REPORT | no |
+| output encoder mode | enum | NONE, STARTUP, MOTION, REPORT, CALIBRATED_REPORT, DUAL | no |
 | output encoder calibration mode | enum | FULL, DIRONLY | no |
+| dual encoder main teeth | unsigned | teeth on the main encoder gear, DUAL mode only (firmware v3.0.3+). 0 or missing keeps the drive value | no |
+| dual encoder aux teeth | unsigned | teeth on the aux encoder gear, DUAL mode only (firmware v3.0.3+). 0 or missing keeps the drive value | no |
+
+`MB053SFA17BENT00` is a deprecated name of `RLS_17B_RS422` and is still accepted. See
+[Drives with DUAL encoders](dual_encoders) for the teeth count rules.
 
 
 ### [position PID] section
@@ -151,9 +156,17 @@ encoder placement and external magnetic disturbances.
 ### Motor resistance and inductance
 
 Motor parameters - resistance and inductance are measured in order to calculate the correct current
-PI controller gains to achieve a certain torque bandwidth (please see the section below). The
-parameters are measured in the DQ reference frame meaning the resultant resistance and inductance
-values have to be transformed from either line-to-line quantities or phase quantities.
+PI controller gains to achieve a certain torque bandwidth (please see the section below). Both are
+per-phase values. Resistance is measured from the current change between two DC voltage levels.
+Inductance is measured by applying sine waves at two frequencies and comparing the motor impedance.
+
+If you set resistance or inductance by hand, use per-phase values. A value of 0 means it is measured
+during calibration.
+
+```{note}
+From firmware v3.0.3 resistance and inductance are measured per phase. Values measured by older
+firmware are not directly comparable. Recalibrate the motor after updating to get consistent values.
+```
 
 ### Torque bandwidth
 
@@ -187,6 +200,9 @@ the `output encoder calibration mode` to `DIRONLY` in your \*.cfg file in the [o
 section. This way the calibration will end on the first stage - checking the correct direction of
 rotation, so only 1/4 of a full rotation is needed. Please note that this is not possible using
 off-axis encoder - it requires a full calibration routine.
+
+In FULL mode center-mounted output encoders are measured while rotating in both directions (from
+firmware v3.0.3), off-axis encoders in one direction only.
 
 ```{figure} images/Calibration/output_calibration_requirements.png
 :class: bg-primary mb-1

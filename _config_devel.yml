@@ -52,5 +52,6 @@ exclude_patterns:
   - venv/*
   - .venv/*
   - _build/*
+  - FIGURE_GUIDELINES.md
   - Thumbs.db
   - .DS_Store

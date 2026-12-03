@@ -192,19 +192,56 @@ more noisy and reliable readings.
 ```
 (dual_encoders)=
 # Drives with DUAL encoders
-Some actuators, like the MA-P-110, use two encoders coupled by gears with a 35:36 ratio. Because
-the two gears turn at slightly different speeds, the phase difference between their readings
-changes as the output rotates. The drive uses this difference (the Vernier principle) to compute
-the absolute output shaft position, without an encoder mounted directly on the output.
+Some actuators, like the MA-P-110, use two encoders coupled by gears with slightly different teeth
+counts (36 and 35 teeth in the MA-P-110). Because the two gears turn at slightly different speeds,
+the phase difference between their readings changes as the output rotates. The drive uses this
+difference (the Vernier principle) to compute the absolute output shaft position, without an
+encoder mounted directly on the output.
 
 Compared to a ring encoder, this gives high precision with a simpler mechanical design. The
-trade-off is a limited absolute measurement range of **0 - 35 rad**. Outside this range the
-absolute position wraps around.
+trade-off is a limited absolute measurement range, which depends on the teeth combination:
+
+- motor absolute position: `2π × main teeth` rad,
+- output shaft absolute position: `2π × main teeth × gear ratio` rad (`gear ratio` as set in the
+  motor config, < 1 for a reducer).
+
+Outside this range the absolute position wraps around. For the MA-P-110 the output shaft range is
+**0 - 35 rad**.
+
+## Gear teeth configuration
+From firmware v3.0.3 the teeth counts are configurable. The defaults (main 36, aux 35) match the
+MA-P-110.
+
+| Register | Addr | CANopen | Default | Description |
+| -------- | ---- | ------- | ------- | ----------- |
+| `dualEncoderTeethMain` | `0x028` | 0x2002:08 | 36 | Teeth on the main encoder gear |
+| `dualEncoderTeethAux`  | `0x029` | 0x2002:09 | 35 | Teeth on the aux encoder gear  |
+
+```
+candletool md --id 100 register write dualEncoderTeethMain 36
+candletool md --id 100 register write dualEncoderTeethAux 35
+```
+
+The aux teeth count must be a multiple of the difference between the two counts (for example
+36 / 35 or 40 / 36). Otherwise the drive reports `ERROR_MOTOR_PARAMS` in DUAL mode. Changing a teeth
+count clears the stored zero, so save the configuration, reboot and zero the drive again.
+`candletool md --id 100 info` shows the configured teeth counts in the aux encoder section.
 
 ## Actuator setup
 Keep the measurement range in mind when setting up the actuator. If your application depends on
-absolute position, set the zero position near the middle of the range (17.5 rad), so the joint can
-move the same distance in both directions without leaving it.
+absolute position, set the zero position near the middle of the range, so the joint can move the
+same distance in both directions without leaving it.
+
+At startup the absolute position only selects the main encoder turn; the angle within the turn comes
+from the main encoder. For this the drive stores the main encoder angle when it is zeroed. After
+zeroing, always save the configuration.
+
+```{important}
+Drives zeroed on firmware v3.0.2 or older have no stored main encoder angle. After updating to
+v3.0.3 they start using the old method and report `WARNING_LOW_ACCURACY` on the aux encoder.
+Zero the drive and save the configuration to clear it. The same warning appears if the startup
+absolute position does not match the stored zero (for example a gear slipped).
+```
 
 The absolute position is available in the `dualEncoderAbsPosition` register (`0x027`). It is not
 affected by offsets or zeroing, so you can always use it to check where the joint is within the
