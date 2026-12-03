@@ -1,8 +1,8 @@
 (canopen_od)=
 # Object Dictionary
 
-Complete reference for object dictionary revision 1.3. The machine readable version is
-`md_1.3.eds`, available from [Downloads](device_firmware).
+Complete reference for object dictionary revision 1.4. The machine readable version is
+`md_1.4.eds`, available from [Downloads](device_firmware).
 
 The dictionary is split into three ranges:
 
@@ -132,7 +132,7 @@ Vendor, product, revision and serial identification. The vendor ID is 0 because 
 | 0 | Highest sub-index supported | UINT8 | ro | 0x04 | no |  |
 | 1 | Vendor-ID | UINT32 | ro | 0x00000000 | no |  |
 | 2 | Product Code | UINT32 | ro | 0x00000001 | no |  |
-| 3 | Revision Number | UINT32 | ro | 0x00010003 | no | object dictionary revision 1.3 |
+| 3 | Revision Number | UINT32 | ro | 0x00010004 | no | object dictionary revision 1.4 |
 | 4 | Serial Number | UINT32 | ro | 0x00000000 | no |  |
 
 ### 0x1400 RPDO communication parameter
@@ -392,14 +392,16 @@ Optional encoder on the output shaft. See [Encoders](aux_encoders).
 
 | Sub | Name | Type | Access | Default | PDO | Notes |
 | --- | ---- | ---- | ------ | ------- | --- | ----- |
-| 0 | Highest sub-index supported | UINT8 | ro | 0x07 | no |  |
+| 0 | Highest sub-index supported | UINT8 | ro | 0x09 | no |  |
 | 1 | Type | UINT8 | rw | 0 | no | encoder type identifier, see [Setting Up a New Motor](canopen_setup) |
 | 2 | Direction | REAL32 | rw | 1.0 | no | -1.0 or 1.0 only |
-| 3 | Mode | UINT8 | rw | 0 | no | 0 none, 1 startup, 2 motion, 3 report, 6 dual; other values are rejected with an SDO range abort; takes effect after reboot |
+| 3 | Mode | UINT8 | rw | 0 | no | 0 none, 1 startup, 2 motion, 3 report, 6 dual; other values are rejected with an SDO range abort; sets the saving required warning, takes effect after save and reboot |
 | 4 | Calibration Mode | UINT8 | rw | 0 | no | 0 full, 1 direction only |
 | 5 | Position | INT32 | ro | 0 | yes | micro-revolutions |
 | 6 | Velocity | INT32 | ro | 0 | yes | micro-revolutions per second |
 | 7 | Dual Encoder Absolute Position | INT32 | ro | 0 | yes | micro-revolutions; valid only when the aux encoder mode is DUAL, see [Drives with DUAL encoders](dual_encoders). Not affected by zeroing or offsets |
+| 8 | Dual Encoder Main Teeth | UINT16 | rw | 36 | no | teeth on the main encoder gear, minimum 1; a new value clears the stored DUAL zero, sets the saving required warning and, in DUAL mode, the restart required warning. Since 3.0.3 |
+| 9 | Dual Encoder Aux Teeth | UINT16 | rw | 35 | no | teeth on the aux encoder gear, minimum 1; same behaviour as sub-index 8. Since 3.0.3 |
 
 ### 0x2003 Torque Sensor
 

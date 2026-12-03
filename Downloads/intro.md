@@ -73,7 +73,8 @@ Main stable releases. The **Changes** column links to the [Firmware Changelog](f
 
 | Date | CANdle device | MD Firmware | MD CANopen | CANOpen EDS | Changes |
 | :--: | :-----------: | :---------: | :--------: | :------: | :-----: |
-| **09.11.2026 (latest)** | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [3.0.2](../_static/firmware/md/md_app_3.0.2_a085a4a.mab) | [3.0.2](../_static/firmware/mdco/mdco_app_3.0.2_a085a4a.mab)| [1.3](../_static/eds/md_1.3.eds) | [v3.0.2](changelog_3_0_2) |
+| **03.12.2026 (latest)** | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [3.0.3](../_static/firmware/md/md_app_3.0.3_dbe86e8a.mab) | [3.0.3](../_static/firmware/mdco/mdco_app_3.0.3_dbe86e8a.mab)| [1.4](../_static/eds/md_1.4.eds) | [v3.0.3](changelog_3_0_3) |
+| 09.11.2026 | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [3.0.2](../_static/firmware/md/md_app_3.0.2_a085a4a.mab) | [3.0.2](../_static/firmware/mdco/mdco_app_3.0.2_a085a4a.mab)| [1.3](../_static/eds/md_1.3.eds) | [v3.0.2](changelog_3_0_2) |
 | 06.10.2026 | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [3.0.1](../_static/firmware/md/md_app_3.0.1_da73b6a.mab) | [3.0.1](../_static/firmware/mdco/mdco_app_3.0.1_da73b6a.mab)| [1.2](../_static/eds/md_1.2.eds) | [v3.0.1](changelog_3_0_1) |
 | 29.08.2026 | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [3.0.0](../_static/firmware/md/md_app_3.0.0_3b52568.mab) | [2.5.4](../candlelib/includes/md-firmware/MAB_CAN_Flasher_CANopen_2.5.4.zip) | [1.1](../_static/eds/md_1.1.eds) | [v3.0.0](changelog_3_0_0) |
 |10.03.2026 | [2.4.0](../_static/firmware/candle/candle_2.4.0.mab) | [2.5.4](../candlelib/includes/md-firmware/MAB_CAN_Flasher_2.5.4.zip) | [2.5.4](../candlelib/includes/md-firmware/MAB_CAN_Flasher_CANopen_2.5.4.zip) | [1.1](../_static/eds/md_1.1.eds) | - |
